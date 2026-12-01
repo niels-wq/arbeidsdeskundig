@@ -153,103 +153,6 @@
      "prijs_tekst_tool": null,
      "prijzen": [
       {
-       "label": "Vanaf-tarief bij vaste afspraken",
-       "bedrag": 999,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "opmerking": "Zie opmerking over de wording op de homepage",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Standaard online, tot 5 medewerkers, kleine stichtingen en vrijwilligersorganisaties",
-       "bedrag": 1149,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Standaard online, tot 100 medewerkers",
-       "bedrag": 1179,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Standaard online, groot zakelijk",
-       "bedrag": 1449,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Toeslag fysiek onderzoek op locatie",
-       "bedrag": 295,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek (toeslag)",
-       "prijsbasis": "toeslag",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Toeslag spoed",
-       "bedrag": 300,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek (toeslag)",
-       "prijsbasis": "toeslag",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
        "label": "Matchvermogen.nl: onderzoek WIA / Ziektewet (richtprijs)",
        "bedrag": 999,
        "valuta": "EUR",
@@ -317,20 +220,14 @@
      "no_cure_no_pay": {
       "waarde": "niet vermeld"
      },
-     "doorlooptijd": {
-      "tekst": "Rapport meestal 2 tot 3 weken na aanmelding; spoed circa 1 tot 1,5 week (arbeidsdeskundig.com). Matchvermogen.nl: 'gemiddeld binnen 2 weken'.",
-      "bron": "ad_duur"
-     },
+     "doorlooptijd": null,
      "garantie": null,
-     "dienst_bevestigd_op": null,
+     "dienst_bevestigd_op": "mv_ad_kosten",
      "bronnen": [
-      "ad_home",
-      "ad_kosten",
-      "ad_duur",
       "mv_home",
       "mv_ad_kosten"
      ],
-     "opmerking": "Vanaf-tekst op de homepage luidt: 'Vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek'; de kostenpagina noemt 'Vanaf, bij vaste afspraken €999'. Wording is niet identiek: zie README, twijfelpunt 1.",
+     "opmerking": "Alleen tarieven die matchvermogen.nl zelf publiceert. De staffel van arbeidsdeskundig.com staat niet in deze rij. Best Match is een aparte aanbieder.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -348,7 +245,7 @@
      "bronnen": [
       "bm_ad"
      ],
-     "opmerking": "Best Match publiceert op bestmatchbv.nl geen prijs voor arbeidsdeskundig onderzoek. Best Match is in dit project het spoor 2-bedrijf; MV en BM blijven gescheiden.",
+     "opmerking": "bestmatchbv.nl/arbeidsdeskundig-onderzoek biedt het onderzoek aan als eigen dienst, zonder prijs. Daarom prijs niet openbaar. Niet samengevoegd met Matchvermogen.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -963,7 +860,7 @@
       "6 tot 100",
       "meer dan 100"
      ],
-     "werking": "Bepaalt het eigen tarief (MV: €1.149 / €1.179 / €1.449 excl. btw). Voor andere aanbieders alleen filter, geen schatting."
+     "werking": "Filter op bedrijfsgrootte. De tool schat geen prijs en past geen eigen staffel toe."
     },
     {
      "id": "vorm",
@@ -973,13 +870,13 @@
       "online",
       "fysiek"
      ],
-     "werking": "Fysiek: +€295 bij eigen aanbod. Vorm kan voor andere aanbieders anders geprijsd zijn (bijv. reiskosten)."
+     "werking": "Filter. De tool telt geen toeslag bij die niet op de bronpagina van de aanbieder staat."
     },
     {
      "id": "spoed",
      "label": "Spoed nodig",
      "type": "ja/nee",
-     "werking": "Spoed: +€300 bij eigen aanbod, doorlooptijd circa 1 tot 1,5 week."
+     "werking": "Filter. De tool telt geen spoedtoeslag bij die niet op de bronpagina van de aanbieder staat."
     },
     {
      "id": "aantal_dossiers",
@@ -989,7 +886,7 @@
       1,
       50
      ],
-     "werking": "Alleen indicatief: totaalbedrag = openbaar tarief x aantal. Toon 'vaste afspraken vanaf €999' alleen bij vaste afspraken, conform eigen tariefpagina."
+     "werking": "Alleen indicatief: totaalbedrag = openbaar tarief x aantal. Geen schatting als de bron geen bedrag noemt."
     },
     {
      "id": "tariefvorm",
@@ -1009,7 +906,7 @@
       "standaard",
       "spoed"
      ],
-     "werking": "Alleen eigen aanbod heeft gepubliceerde doorlooptijd; bij anderen 'niet gepubliceerd'."
+     "werking": "Doorlooptijd is geen prijs. De tool vult geen ontbrekend bedrag in."
     }
    ]
   },
@@ -1260,7 +1157,7 @@
      "bronnen": [
       "mv_2e_spoor"
      ],
-     "opmerking": "Prijzen staan op matchvermogen.nl, terwijl het spoor-2-bedrijf Best Match is. Of deze richtprijzen als MV-aanbod of als BM-aanbod moeten worden getoond is een beslissing voor Niels (twijfelpunt 2).",
+     "opmerking": "De richtprijzen staan op matchvermogen.nl en zijn daar aan Matchvermogen gekoppeld. Ze blijven bij Matchvermogen en staan niet op de kaart van Best Match.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -1279,7 +1176,7 @@
       "bm_tweede_spoor",
       "bm_home"
      ],
-     "opmerking": "Geen openbare prijs op bestmatchbv.nl. Eigen opgave: 5,0 op Google (4 reviews); 'vaak dezelfde dag opstarten'.",
+     "opmerking": "Geen openbare prijs op bestmatchbv.nl/tweede-spoor. Daarom prijs niet openbaar. Niet samengevoegd met de richtprijzen van Matchvermogen.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -3132,60 +3029,6 @@
    },
    "aanbieders": [
     {
-     "aanbieder_id": "mv",
-     "prijs_status": "openbaar",
-     "prijs_tekst_tool": null,
-     "prijzen": [
-      {
-       "label": "Particulieren: hulp bij bezwaar of beroep, 'al voor'",
-       "bedrag": 395,
-       "valuta": "EUR",
-       "eenheid": "per dossier (vanaf)",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vanaf",
-       "bron": "mv_bezwaar",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Bezwaar of herbeoordeling (richtprijs)",
-       "bedrag": 1200,
-       "valuta": "EUR",
-       "eenheid": "per dossier (vanaf)",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "richtprijs",
-       "bron": "mv_ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      }
-     ],
-     "no_cure_no_pay": {
-      "waarde": "niet vermeld",
-      "toelichting": "De pagina's noemen geen no cure no pay voor bezwaar. Alleen 2e spoor kent een no cure no pay-richtprijs (zie tweede spoor).",
-      "bron": "mv_ad_kosten"
-     },
-     "doorlooptijd": null,
-     "garantie": null,
-     "dienst_bevestigd_op": "mv_bezwaar",
-     "bronnen": [
-      "mv_bezwaar",
-      "mv_ad_kosten"
-     ],
-     "opmerking": null,
-     "geraadpleegd": "2026-11-28",
-     "selectie_reden": null
-    },
-    {
      "aanbieder_id": "inbezwaar",
      "prijs_status": "openbaar",
      "prijs_tekst_tool": null,
@@ -3288,7 +3131,7 @@
       "werkgever",
       "werknemer/particulier"
      ],
-     "werking": "Filtert op aanbieders die voor deze partij werken (MV: particulieren)."
+     "werking": "Filtert op aanbieders die voor deze partij werken."
     },
     {
      "id": "ncnp",
@@ -5982,7 +5825,6 @@
     "type": "eigen opgave, niet onafhankelijk gecontroleerd"
    },
    "kanalen": [
-    "https://www.arbeidsdeskundig.com",
     "https://matchvermogen.nl"
    ],
    "id": "mv",
@@ -7248,7 +7090,7 @@
   },
   {
    "nr": 2,
-   "tekst": "MV/BM-scheiding: richtprijzen voor spoor 2 en 'no cure no pay 2e spoor' staan op matchvermogen.nl, terwijl spoor 2 het domein van Best Match is. In de data staan ze bij MV; Niels moet beslissen of ze bij BM horen of niet getoond worden."
+   "tekst": "Besloten: Matchvermogen en Best Match staan los. Richtprijzen voor spoor 2 op matchvermogen.nl blijven bij Matchvermogen, omdat die pagina ze zelf aan Matchvermogen koppelt. Ze staan niet op de kaart van Best Match. Best Match blijft bij arbeidsdeskundig onderzoek zonder prijs, omdat bestmatchbv.nl het onderzoek aanbiedt maar geen tarief noemt."
   },
   {
    "nr": 3,
@@ -7320,7 +7162,7 @@
    "prijs_niet_openbaar": 5
   },
   "no-cure-no-pay-bezwaar": {
-   "aantal_partijen_totaal": 4,
+   "aantal_partijen_totaal": 3,
    "aantal_externe_partijen": 3,
    "openbare_prijs": 1,
    "gedeeltelijk_openbaar": 0,

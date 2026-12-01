@@ -10,7 +10,7 @@ const vgl = require('../vergelijkingstool');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'vergelijkingstool.json'), 'utf8'));
 
 const H1 = 'Interventies bij verzuim vergelijken: kosten en kwaliteit';
-const DISCLAIMER = 'Vergelijking op basis van openbare informatie van aanbieders, peildatum 28 november 2026. Prijzen zijn exclusief btw tenzij anders vermeld en kunnen afwijken; controleer actuele tarieven bij de aanbieder. Bandbreedtes zijn berekend uit openbare tarieven van derden, zonder ons eigen aanbod. Ziet u een onjuistheid? Laat het ons weten.';
+const DISCLAIMER = 'Vergelijking op basis van openbare informatie van aanbieders, peildatum 28 november 2026. Prijzen zijn exclusief btw tenzij anders vermeld en kunnen afwijken; controleer actuele tarieven bij de aanbieder. Bandbreedtes zijn berekend uit openbare tarieven van derden, zonder Matchvermogen en zonder Best Match. Ziet u een onjuistheid? Laat het ons weten.';
 
 let server;
 let base;
@@ -28,6 +28,20 @@ after(async () => {
 
 function h1Tags(html) {
     return [...html.matchAll(/<h1\b[^>]*>[\s\S]*?<\/h1>/g)];
+}
+
+function cardsIn(html) {
+    return html.match(/<article class="vgl-card">[\s\S]*?<\/article>/g) || [];
+}
+
+function cardByName(html, name) {
+    return cardsIn(html).find((card) => card.includes('>' + name + '</a>')) || '';
+}
+
+function appHtmlOf(html) {
+    const appStart = html.indexOf('id="vgl-app"');
+    const appEnd = html.indexOf('id="vgl-model"');
+    return html.slice(appStart, appEnd);
 }
 
 describe('vergelijkingstool data', () => {
@@ -76,15 +90,16 @@ describe('vergelijkingstool pagina', () => {
             'Laat het ons weten.',
             '<a href="mailto:info@arbeidsdeskundig.com?subject=Onjuistheid%20in%20de%20vergelijkingstool">Laat het ons weten</a>.'
         )), 'disclaimer wijkt af');
-        assert.match(html, /Vanaf €999,- excl\. btw, in sommige gevallen bij een vroegtijdig onderzoek/);
+        assert.match(html, /Vraag een offerte aan bij Matchvermogen/);
+        assert.doesNotMatch(html, /Vraag een offerte aan bij Best Match/);
         assert.match(html, /Vraag een offerte op maat aan/);
         assert.match(html, /\/aanmelden\?bron=vergelijkingstool/);
         assert.match(html, /id="vgl-sticky"/);
         assert.doesNotMatch(view, /€1\.149/);
         assert.doesNotMatch(view, /€1\.179/);
         assert.doesNotMatch(view, /€1\.449/);
-        assert.doesNotMatch(view, /€5,95/);
-        assert.doesNotMatch(view, /€129,95/);
+        assert.doesNotMatch(view, /€295/);
+        assert.doesNotMatch(view, /€300/);
         assert.doesNotMatch(view, /niet in register/i);
         assert.doesNotMatch(view, /vervolg_kandidaten/);
         assert.doesNotMatch(view, /5\/5 sterren/);
@@ -117,9 +132,22 @@ describe('vergelijkingstool pagina', () => {
         });
 
         assert.match(html, /data-leuk-bron="(bereikbaar|niet-bereikbaar)"/);
-        const appStart = html.indexOf('id="vgl-app"');
-        const appEnd = html.indexOf('id="vgl-model"');
-        const appHtml = html.slice(appStart, appEnd);
+        const appHtml = appHtmlOf(html);
+        const mv = cardByName(appHtml, 'Matchvermogen');
+        const bm = cardByName(appHtml, 'Best Match Re-integratie');
+        assert.ok(mv, 'Matchvermogen ontbreekt bij arbeidsdeskundig onderzoek');
+        assert.ok(bm, 'Best Match ontbreekt bij arbeidsdeskundig onderzoek');
+        assert.equal(mv.includes('Best Match'), false);
+        assert.equal(bm.includes('Matchvermogen'), false);
+        assert.match(mv, /href="https:\/\/matchvermogen\.nl"/);
+        assert.match(mv, /https:\/\/matchvermogen\.nl\/arbeidsdeskundig-onderzoek-kosten\//);
+        assert.match(mv, /€999/);
+        assert.match(mv, /€1\.000/);
+        assert.match(mv, /€500/);
+        assert.match(mv, /€1\.200/);
+        assert.match(bm, /href="https:\/\/bestmatchbv\.nl"/);
+        assert.match(bm, /prijs niet openbaar/);
+        assert.doesNotMatch(bm, /€/);
         if (html.includes('data-leuk-bron="niet-bereikbaar"')) {
             assert.doesNotMatch(appHtml, /2026-Tarievenlijst\.pdf/);
         } else {
@@ -127,21 +155,49 @@ describe('vergelijkingstool pagina', () => {
         }
     });
 
-    it('laat prijzen van Best Match, werkhervattingskas.nl en MV-spoor 2 weg', async () => {
+    it('toont Matchvermogen en Best Match apart, met alleen een openbare prijs', async () => {
         const spoor = await (await fetch(base + '/vergelijken-interventies?interventie=tweede-spoor')).text();
-        assert.doesNotMatch(spoor, /€1\.895/);
-        assert.doesNotMatch(spoor, /€8\.000/);
+        const spoorApp = appHtmlOf(spoor);
+        const mv = cardByName(spoorApp, 'Matchvermogen');
+        const bm = cardByName(spoorApp, 'Best Match Re-integratie');
+        assert.ok(mv, 'Matchvermogen ontbreekt bij tweede spoor');
+        assert.ok(bm, 'Best Match ontbreekt bij tweede spoor');
+        assert.equal(mv.includes('Best Match'), false);
+        assert.equal(bm.includes('Matchvermogen'), false);
+        assert.match(mv, /href="https:\/\/matchvermogen\.nl"/);
+        assert.match(mv, /https:\/\/matchvermogen\.nl\/2e-spoor-kosten\//);
+        assert.match(mv, /€1\.895 tot €2\.600/);
+        assert.match(mv, /€8\.000 tot €12\.000/);
+        assert.match(bm, /href="https:\/\/bestmatchbv\.nl"/);
+        assert.match(bm, /prijs niet openbaar/);
+        assert.doesNotMatch(bm, /€/);
+        assert.match(spoorApp, /Vraag een offerte aan bij Best Match/);
+        assert.doesNotMatch(spoorApp, /bij Matchvermogen/);
         assert.match(spoor, /Vraag een offerte op maat aan/);
-        assert.match(spoor, /prijs niet openbaar/);
 
         const arbo = await (await fetch(base + '/vergelijken-interventies?interventie=arbodienstverlening')).text();
-        assert.doesNotMatch(arbo, /€5,95/);
-        assert.doesNotMatch(arbo, /€14,95/);
-        assert.doesNotMatch(arbo, /€39,95/);
+        const arboApp = appHtmlOf(arbo);
+        assert.equal(cardByName(arboApp, 'Matchvermogen'), '');
+        const bmArbo = cardByName(arboApp, 'Best Match Re-integratie');
+        assert.match(bmArbo, /€5,95/);
+        assert.match(bmArbo, /€14,95/);
+        assert.match(bmArbo, /€39,95/);
+        assert.match(bmArbo, /https:\/\/bestmatchbv\.nl\/arbodienstverlening\//);
+        assert.doesNotMatch(arboApp, /bij Matchvermogen|bij Best Match/);
 
         const casus = await (await fetch(base + '/vergelijken-interventies?interventie=casemanagement')).text();
-        assert.doesNotMatch(casus, /€129,95/);
-        assert.doesNotMatch(casus, /€109,95/);
+        const casusApp = appHtmlOf(casus);
+        assert.equal(cardByName(casusApp, 'Matchvermogen'), '');
+        const bmCasus = cardByName(casusApp, 'Best Match Re-integratie');
+        assert.match(bmCasus, /€129,95/);
+        assert.match(bmCasus, /€109,95/);
+        assert.match(bmCasus, /https:\/\/bestmatchbv\.nl\/casemanagement\//);
+
+        const ncnp = await (await fetch(base + '/vergelijken-interventies?interventie=no-cure-no-pay-bezwaar')).text();
+        const ncnpApp = appHtmlOf(ncnp);
+        assert.equal(cardByName(ncnpApp, 'Matchvermogen'), '');
+        assert.equal(cardByName(ncnpApp, 'Best Match Re-integratie'), '');
+        assert.doesNotMatch(ncnpApp, /€395/);
     });
 
     it('staat in de sitemap, in llms.txt, op home, in de kennisbank, het kostenartikel en de footer', async () => {
@@ -198,15 +254,49 @@ describe('vergelijkingstool berekening', () => {
         assert.match(omgerekend, /× 12 × 4 medewerkers/);
     });
 
-    it('toont geen eigen prijzen buiten de vaste AD-tekst en geen eigen reviews', () => {
+    it('houdt Matchvermogen en Best Match uit elkaar en telt ze niet in de bandbreedte', () => {
+        for (const iv of data.interventies) {
+            const ids = iv.aanbieders.map((item) => item.aanbieder_id);
+            assert.equal(new Set(ids).size, ids.length, 'dubbele aanbieder in ' + iv.id);
+            for (const band of (iv.marktbandbreedte && iv.marktbandbreedte.banden) || []) {
+                assert.notEqual(band.eigen_aanbod_meegeteld, true, iv.id + ' ' + band.id);
+                for (const basis of band.basis || []) {
+                    assert.notEqual(basis.aanbieder_id, 'mv', iv.id);
+                    assert.notEqual(basis.aanbieder_id, 'bm', iv.id);
+                }
+            }
+        }
+
         const ad = model.interventies.find((item) => item.id === 'arbeidsdeskundig-onderzoek');
         const mv = ad.aanbieders.find((item) => item.id === 'mv');
-        assert.equal(mv.eigenAd, true);
-        assert.equal(mv.prijzen.length, 0);
-        const html = vgl.renderApp(model, Object.assign(vgl.defaultState(), { interventie: 'arbeidsdeskundig-onderzoek', medewerkers: '20', dossiers: '2' }));
-        assert.match(html, /Vanaf €999,- excl\. btw, in sommige gevallen bij een vroegtijdig onderzoek/);
-        assert.doesNotMatch(html, /€1\.149/);
-        assert.doesNotMatch(html, /5\/5/);
+        const bm = ad.aanbieders.find((item) => item.id === 'bm');
+        assert.equal(mv.naam, 'Matchvermogen');
+        assert.equal(mv.website, 'https://matchvermogen.nl');
+        assert.ok(mv.prijzen.length > 0);
+        assert.ok(mv.prijzen.every((prijs) => /matchvermogen\.nl\/arbeidsdeskundig-onderzoek-kosten\//.test(prijs.bronUrl)));
+        assert.equal(bm.naam, 'Best Match Re-integratie');
+        assert.equal(bm.website, 'https://bestmatchbv.nl');
+        assert.equal(bm.prijzen.length, 0);
+        assert.equal(bm.nietOpenbaar, true);
+
+        const spoor = model.interventies.find((item) => item.id === 'tweede-spoor');
+        const mvSpoor = spoor.aanbieders.find((item) => item.id === 'mv');
+        const bmSpoor = spoor.aanbieders.find((item) => item.id === 'bm');
+        assert.equal(mvSpoor.website, 'https://matchvermogen.nl');
+        assert.ok(mvSpoor.prijzen.every((prijs) => /matchvermogen\.nl\/2e-spoor-kosten\//.test(prijs.bronUrl)));
+        assert.equal(bmSpoor.prijzen.length, 0);
+        assert.equal(bmSpoor.nietOpenbaar, true);
+        const bmBedragen = new Set(bmSpoor.prijzen.map((prijs) => prijs.bedrag));
+        for (const prijs of mvSpoor.prijzen) assert.equal(bmBedragen.has(prijs.bedrag), false);
+
+        const ncnp = model.interventies.find((item) => item.id === 'no-cure-no-pay-bezwaar');
+        assert.equal(ncnp.aanbieders.some((item) => item.id === 'mv' || item.id === 'bm'), false);
+
+        const adBand = ad.banden.find((band) => band.id === 'per_onderzoek');
+        assert.equal(adBand.laag, 1257);
+        assert.equal(adBand.midden, 1395);
+        assert.equal(adBand.hoog, 1625);
+        assert.equal(adBand.n, 9);
 
         for (const iv of model.interventies) {
             const rendered = vgl.renderApp(model, Object.assign(vgl.defaultState(), {
@@ -217,14 +307,13 @@ describe('vergelijkingstool berekening', () => {
             assert.doesNotMatch(rendered, /—/);
             assert.doesNotMatch(rendered, /–/);
             assert.doesNotMatch(rendered, /niet in register/i);
+            assert.doesNotMatch(rendered, /5\/5/);
             assert.match(rendered, /Vraag een offerte op maat aan/);
-            const eigen = iv.aanbieders.find((item) => item.id === 'mv');
-            if (eigen && iv.id !== 'arbeidsdeskundig-onderzoek') {
-                assert.equal(eigen.prijzen.length, 0);
-                assert.equal(eigen.eigenCta, true);
+            for (const card of cardsIn(rendered)) {
+                const noemtMv = card.includes('>Matchvermogen</a>');
+                const noemtBm = card.includes('>Best Match Re-integratie</a>');
+                assert.equal(noemtMv && noemtBm, false, iv.id);
             }
-            const bm = iv.aanbieders.find((item) => item.id === 'bm');
-            if (bm) assert.equal(bm.prijzen.length, 0);
             const wkk = iv.aanbieders.find((item) => item.id === 'wkk');
             if (wkk) assert.equal(wkk.prijzen.length, 0);
         }

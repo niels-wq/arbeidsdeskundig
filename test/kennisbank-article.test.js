@@ -1025,7 +1025,7 @@ const EARLY_SPOOR2_RESERVED = [
     'wat-doet-arbeidsdeskundige',
     'wia-aanvraag',
     'poortwachter-tijdlijn',
-    'jaarsevaluatie',
+    'eerstejaarsevaluatie-arbeidsdeskundige',
     'kosten-arbeidsdeskundig-onderzoek',
 ];
 
@@ -1532,7 +1532,8 @@ describe('kennisbank article: urenopbouw stagneert', () => {
         assert.match(body, /geen juridisch advies/);
         assert.match(body, /href="\/kennisbank\/spoor1a-spoor1b"/);
         assert.match(body, /href="\/kennisbank\/poortwachter-tijdlijn"/);
-        assert.match(body, /href="\/kennisbank\/jaarsevaluatie"/);
+        assert.match(body, /href="\/kennisbank\/eerstejaarsevaluatie-arbeidsdeskundige"/);
+        assert.doesNotMatch(body, /href="\/kennisbank\/jaarsevaluatie"/);
         assert.match(body, /href="\/kennisbank\/loonsanctie-voorkomen-dossierfouten"/);
         assert.match(body, /href="\/kennisbank\/arbeidsdeskundig-onderzoek-gids"/);
         assert.match(body, /href="\/keuzehulp"/);
@@ -1586,7 +1587,7 @@ describe('kennisbank article: urenopbouw stagneert', () => {
         assert.equal(llms.status, 200);
         assert.match(await llms.text(), new RegExp(`https://www\\.arbeidsdeskundig\\.com${UREN_PATH}`));
 
-        for (const related of ['/kennisbank/spoor1a-spoor1b', '/kennisbank/jaarsevaluatie', '/kennisbank/poortwachter-tijdlijn']) {
+        for (const related of ['/kennisbank/spoor1a-spoor1b', '/kennisbank/eerstejaarsevaluatie-arbeidsdeskundige', '/kennisbank/poortwachter-tijdlijn']) {
             const rel = await fetch(base + related, GOOGLEBOT);
             assert.equal(rel.status, 200);
             assert.match(await rel.text(), new RegExp(`href="${UREN_PATH}"`));
@@ -2215,6 +2216,7 @@ describe('kennisbank article: eerstejaarsevaluatie en de arbeidsdeskundige', () 
         const article = body.slice(0, body.indexOf('</div>'));
         for (const heading of [
             'Wat hoort er in de eerstejaarsevaluatie',
+            'Waarom dit het omslagpunt is in de Wet Poortwachter',
             'Wie zijn erbij',
             'Wanneer de arbeidsdeskundige erbij komt',
             'Het verschil met het latere UWV-oordeel',
@@ -2224,7 +2226,7 @@ describe('kennisbank article: eerstejaarsevaluatie en de arbeidsdeskundige', () 
             assert.match(article, new RegExp('<h2>' + heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>'));
         }
         const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-        assert.ok(words.length >= 1500 && words.length <= 2000, String(words.length));
+        assert.ok(words.length >= 1500 && words.length <= 2500, String(words.length));
         const lead = words.slice(0, 80).join(' ');
         assert.match(lead, /eerstejaarsevaluatie/i);
         assert.match(lead, /1e jaars evaluatie/);
@@ -2251,15 +2253,15 @@ describe('kennisbank article: eerstejaarsevaluatie en de arbeidsdeskundige', () 
         assert.equal(articles.length, 1);
         assert.equal(articles[0].headline, EJ_H1);
         assert.equal(articles[0].datePublished, '2026-11-23');
-        assert.equal(articles[0].dateModified, '2026-11-23');
+        assert.equal(articles[0].dateModified, '2026-12-01');
         assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + EJ_SLUG + '.png');
         assert.equal(faqs.length, 1);
         assert.ok(faqs[0].mainEntity.length >= 4 && faqs[0].mainEntity.length <= 6);
         assert.match(html, /id="artikel-featured"/);
-        assert.match(html, /Laatst bijgewerkt: 2026-11-23/);
+        assert.match(html, /Laatst bijgewerkt: 2026-12-01/);
 
         const xml = await (await fetch(base + '/sitemap.xml')).text();
-        assert.match(xml, new RegExp(`<loc>https://www\\.arbeidsdeskundig\\.com${EJ_PATH}</loc><lastmod>2026-11-23</lastmod>`));
+        assert.match(xml, new RegExp(`<loc>https://www\\.arbeidsdeskundig\\.com${EJ_PATH}</loc><lastmod>2026-12-01</lastmod>`));
         assert.equal((xml.match(new RegExp(EJ_SLUG, 'g')) || []).length, 1);
 
         const llms = await (await fetch(base + '/llms.txt')).text();
@@ -2270,9 +2272,10 @@ describe('kennisbank article: eerstejaarsevaluatie en de arbeidsdeskundige', () 
         assert.match(kb, new RegExp(EJ_SLUG));
 
         for (const related of [
-            '/kennisbank/jaarsevaluatie',
+            '/kennisbank/urenopbouw-stagneert-arbeidsdeskundig-onderzoek',
             '/kennisbank/arbeidsdeskundig-onderzoek-na-1-jaar-ziekte',
             '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/verplicht-arbeidsdeskundig-onderzoek',
         ]) {
             const rel = await (await fetch(base + related, GOOGLEBOT)).text();
             assert.match(rel, new RegExp('href="' + EJ_PATH + '"'), related);

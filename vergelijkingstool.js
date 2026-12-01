@@ -14,9 +14,8 @@
 
     const PEILDATUM = '28-11-2026';
     const PEILDATUM_LANG = '28 november 2026';
-    const EIGEN_AD = 'Vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek';
     const CTA_LABEL = 'Vraag een offerte op maat aan';
-    const DISCLAIMER = 'Vergelijking op basis van openbare informatie van aanbieders, peildatum 28 november 2026. Prijzen zijn exclusief btw tenzij anders vermeld en kunnen afwijken; controleer actuele tarieven bij de aanbieder. Bandbreedtes zijn berekend uit openbare tarieven van derden, zonder ons eigen aanbod. Ziet u een onjuistheid? Laat het ons weten.';
+    const DISCLAIMER = 'Vergelijking op basis van openbare informatie van aanbieders, peildatum 28 november 2026. Prijzen zijn exclusief btw tenzij anders vermeld en kunnen afwijken; controleer actuele tarieven bij de aanbieder. Bandbreedtes zijn berekend uit openbare tarieven van derden, zonder Matchvermogen en zonder Best Match. Ziet u een onjuistheid? Laat het ons weten.';
 
     const TABS = {
         'arbeidsdeskundig-onderzoek': 'AD-onderzoek',
@@ -49,8 +48,8 @@
             'De aanbieder noemt op de geraadpleegde pagina\'s geen prijs. De tool vult dat gat niet. U ziet dan precies de tekst prijs niet openbaar.',
         ],
         [
-            'Telt het aanbod van Matchvermogen mee in de bandbreedte?',
-            'Nee. Laag, midden en hoog zijn het minimum, de mediaan en het maximum van openbare tarieven van derden. Ons eigen aanbod telt niet mee. Bij arbeidsdeskundig onderzoek tonen we alleen de tekst van deze site. Bij de andere interventies staat geen eigen prijs, wel een knop voor een offerte.',
+            'Tellen Matchvermogen en Best Match mee in de bandbreedte?',
+            'Nee. Laag, midden en hoog zijn het minimum, de mediaan en het maximum van openbare tarieven van derden. Matchvermogen en Best Match tellen niet mee en staan niet als één partij. Matchvermogen linkt naar matchvermogen.nl, Best Match naar bestmatchbv.nl. Een aanbieder staat bij een interventie alleen met een eigen openbaar aanbod. Ontbreekt een openbare prijs, dan staat er prijs niet openbaar.',
         ],
         [
             'Hoe vraag ik een offerte aan?',
@@ -118,6 +117,7 @@
         const eenheid = String(prijs.eenheid || '').toLowerCase();
         const bedrag = prijs.bedrag;
         if (!Number.isFinite(bedrag)) return null;
+        if (typeof prijs.bedragMax === 'number' && Number.isFinite(prijs.bedragMax)) return null;
         if (eenheid.includes('%') || /periode niet/.test(eenheid)) return null;
         if (/per medewerker per jaar|per werknemer per jaar/.test(eenheid)) {
             if (!medewerkers) return null;
@@ -194,8 +194,7 @@
     }
 
     function priceMode(ivId, id) {
-        if (id === 'bm' || id === 'wkk') return 'block';
-        if (id === 'mv') return ivId === 'arbeidsdeskundig-onderzoek' ? 'eigen-ad' : 'eigen-cta';
+        if (id === 'wkk') return 'block';
         return 'show';
     }
 
@@ -214,6 +213,7 @@
             prijzen.push({
                 label: plain(prijs.label),
                 bedrag: prijs.bedrag,
+                bedragMax: typeof prijs.bedrag_max === 'number' ? prijs.bedrag_max : null,
                 eenheid: plain(prijs.eenheid),
                 btw: plain(prijs.btw || ''),
                 tariefjaar: plain(prijs.tariefjaar || ''),
@@ -265,8 +265,6 @@
                     mode,
                     prijzen,
                     nietOpenbaar: toonNietOpenbaar(raw, mode),
-                    eigenAd: mode === 'eigen-ad',
-                    eigenCta: mode === 'eigen-cta',
                     landelijkJa: !!(profile.landelijk && profile.landelijk.waarde === 'ja'),
                     keurmerken: marks.labels,
                     bow: marks.bow,
@@ -333,7 +331,7 @@
     }
 
     function hasOpenbarePrijs(aanbieder) {
-        return aanbieder.eigenAd || aanbieder.prijzen.length > 0;
+        return aanbieder.prijzen.length > 0;
     }
 
     function passes(aanbieder, state) {
@@ -400,12 +398,19 @@
         return '<a href="' + esc(prijs.bronUrl) + '" rel="noopener noreferrer">' + esc(prijs.bronTitel) + ', peildatum ' + PEILDATUM + '</a>';
     }
 
+    function bedragTekst(prijs) {
+        if (typeof prijs.bedragMax === 'number' && prijs.bedragMax > prijs.bedrag) {
+            return formatEuro(prijs.bedrag) + ' tot ' + formatEuro(prijs.bedragMax);
+        }
+        return formatEuro(prijs.bedrag);
+    }
+
     function renderPrijs(prijs, medewerkers, dossiers) {
         const meta = [prijs.eenheid, prijs.btw, prijs.tariefjaar ? 'tariefjaar ' + prijs.tariefjaar : ''].filter(Boolean).join(', ');
         const berekening = jaarTekst(prijs, medewerkers, dossiers);
         return '<div class="vgl-prijs">'
             + '<p class="vgl-prijs-label">' + esc(prijs.label) + '</p>'
-            + '<p class="vgl-bedrag">' + esc(formatEuro(prijs.bedrag)) + '</p>'
+            + '<p class="vgl-bedrag">' + esc(bedragTekst(prijs)) + '</p>'
             + '<p class="vgl-meta">' + esc(meta) + '</p>'
             + '<p class="vgl-bron">Bron: ' + renderBron(prijs) + '</p>'
             + '<p class="vgl-jaar">Jaarkosten: ' + (berekening ? esc(berekening) + '. Indicatie op basis van openbare tarieven.' : 'niet te berekenen') + '</p>'
@@ -417,13 +422,11 @@
         const dossiers = parseCount(state.dossiers);
         const checked = state.vergelijk.indexOf(aanbieder.id) !== -1;
         let prijzen = '';
-        if (aanbieder.eigenAd) {
-            prijzen = '<p class="vgl-eigen">' + esc(EIGEN_AD) + '</p>';
-        } else if (aanbieder.prijzen.length) {
+        if (aanbieder.prijzen.length) {
             prijzen = aanbieder.prijzen.map((prijs) => renderPrijs(prijs, medewerkers, dossiers)).join('');
         } else if (aanbieder.nietOpenbaar) {
             prijzen = '<p class="vgl-gesloten">prijs niet openbaar</p>';
-        } else if (!aanbieder.eigenCta) {
+        } else {
             prijzen = '<p class="vgl-jaar">Jaarkosten: niet te berekenen</p>';
         }
         const feiten = [];
@@ -444,9 +447,6 @@
         const naam = aanbieder.website
             ? '<a href="' + esc(aanbieder.website) + '" rel="noopener noreferrer">' + esc(aanbieder.naam) + '</a>'
             : esc(aanbieder.naam);
-        const offerte = aanbieder.eigenCta
-            ? '<p><a class="btn-primary vgl-cta" href="' + esc(ctaHref(state)) + '">' + esc(CTA_LABEL) + '</a></p>'
-            : '';
         const compare = compact ? '' : (
             '<label class="vgl-check"><input class="vgl-cmp" type="checkbox" value="' + esc(aanbieder.id) + '"' + (checked ? ' checked' : '') + '> Vergelijk</label>'
         );
@@ -454,7 +454,6 @@
             + '<h3>' + naam + '</h3>'
             + compare
             + prijzen
-            + offerte
             + (feiten.length ? '<ul class="vgl-feiten">' + feiten.map((feit) => '<li>' + feit + '</li>').join('') + '</ul>' : '')
             + reviews
             + '</article>';
@@ -562,7 +561,7 @@
             + '<p class="vgl-note">Prijsbasis: ' + esc(iv.prijsbasis) + '</p>'
             + renderBands(iv, state)
             + '<p class="vgl-cta-row"><a class="btn-primary vgl-cta" href="' + esc(href) + '">' + esc(CTA_LABEL) + '</a></p>'
-            + '<p class="vgl-note">Prijs voor jouw situatie? Vraag een offerte aan bij Matchvermogen. Reactie binnen 24 uur.</p>'
+            + '<p class="vgl-note">' + esc(offerteNote(iv.id)) + '</p>'
             + compare
             + '<div class="vgl-list">' + (lijst.length ? lijst.map((item) => renderCard(item, state, false)).join('') : '<p>Geen aanbieders met deze filters.</p>') + '</div>'
             + '<p class="vgl-cta-row"><a class="btn-primary vgl-cta" href="' + esc(href) + '">' + esc(CTA_LABEL) + '</a></p>'
@@ -598,7 +597,7 @@
             '@context': 'https://schema.org',
             '@type': 'Dataset',
             name: 'Openbare tarieven van interventies bij verzuim',
-            description: 'Steekproef van openbare tarieven van derden, peildatum 28 november 2026. Elk bedrag heeft een bron. Eigen aanbod telt niet mee in de bandbreedte.',
+            description: 'Steekproef van openbare tarieven van derden, peildatum 28 november 2026. Elk bedrag heeft een bron. Matchvermogen en Best Match tellen niet mee in de bandbreedte.',
             dateModified: '2026-11-28',
             inLanguage: 'nl-NL',
             creator: { '@type': 'Organization', name: 'arbeidsdeskundig.com', url: baseUrl + '/' },
@@ -646,6 +645,16 @@
         } finally {
             clearTimeout(timer);
         }
+    }
+
+    function offerteNote(ivId) {
+        if (ivId === 'arbeidsdeskundig-onderzoek') {
+            return 'Prijs voor jouw situatie? Vraag een offerte aan bij Matchvermogen. Reactie binnen 24 uur.';
+        }
+        if (ivId === 'tweede-spoor') {
+            return 'Prijs voor jouw situatie? Vraag een offerte aan bij Best Match. Reactie binnen 24 uur.';
+        }
+        return 'Prijs voor jouw situatie? Vraag een offerte aan. Reactie binnen 24 uur.';
     }
 
     function boot() {
@@ -745,7 +754,6 @@
 
     return {
         PEILDATUM,
-        EIGEN_AD,
         CTA_LABEL,
         DISCLAIMER,
         FAQS,

@@ -2390,3 +2390,138 @@ describe('kennisbank article: duurzaamheid per aandoening', () => {
     });
 });
 
+const AANVRAAG_SLUG = 'arbeidsdeskundig-onderzoek-laten-uitvoeren';
+const AANVRAAG_PATH = '/kennisbank/' + AANVRAAG_SLUG;
+const AANVRAAG_TITLE = 'Onderzoek laten uitvoeren: aanvragen | Arbeidsdeskundig.com';
+const AANVRAAG_H1 = 'Arbeidsdeskundig onderzoek laten uitvoeren: zo vraag je het aan en wie doet het';
+const AANVRAAG_META = 'Arbeidsdeskundig onderzoek laten uitvoeren: wie vraagt aan, wie het doet en wat het kost vanaf €1.095. Offerte binnen 24 uur, of meld je aan.';
+
+describe('kennisbank article: arbeidsdeskundig onderzoek laten uitvoeren', () => {
+    it('opent met het antwoord, de aanvraagroute en live-paden', async () => {
+        const res = await fetch(base + AANVRAAG_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, AANVRAAG_TITLE);
+        assert.ok(title.length >= 50 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, AANVRAAG_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + AANVRAAG_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], AANVRAAG_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 1400 && words.length <= 1900, 'woorden ' + words.length);
+        const lead = words.slice(0, 90).join(' ');
+        assert.match(lead, /Meestal vraagt de werkgever/);
+        assert.match(lead, /geregistreerd arbeidsdeskundige/);
+        assert.match(lead, /binnen 24 uur/);
+        assert.match(lead, /vanaf €1\.095 excl\. btw/);
+        assert.match(article, /<h2>Van aanvraag tot rapport<\/h2>/);
+        assert.match(article, /<h2>Wat je klaarlegt<\/h2>/);
+        assert.match(article, /<h2>Wie voert het onderzoek uit<\/h2>/);
+        assert.match(article, /<h2>Via de arbodienst of een onafhankelijk arbeidsdeskundige<\/h2>/);
+        assert.match(article, /<h2>Geen afvinklijst<\/h2>/);
+        assert.match(article, /geen checklist en geen afvinklijst/);
+        assert.match(article, /verbetert de communicatie tussen werkgever en werknemer/);
+        assert.match(article, /Er zit vaak meer achter iemand/);
+        assert.match(article, /niet alleen wie makkelijk in de omgang is/);
+        assert.match(article, /artikel 7:658a/i);
+        assert.match(article, /BWBR0005290/);
+        assert.match(article, /BWBR0010346/);
+        assert.match(article, /BWBR0013540/);
+        assert.match(article, /vanaf €1\.095/);
+        assert.match(article, /€1\.195/);
+        assert.match(article, /\+€225/);
+        assert.match(article, /\+€195/);
+        assert.match(article, /2 tot 3 weken/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/aanmelden',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/werknemer-zelf-aanvragen',
+            '/keuzehulp',
+            '/kennisbank/online-fysiek',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /loonsanctie voorkomen/i);
+        assert.doesNotMatch(article, /eerstejaarsevaluatie/i);
+        assert.doesNotMatch(article, /WIA-herbeoordeling werkgever/i);
+        assert.doesNotMatch(article, /loonkostensubsidie berekenen/i);
+        assert.doesNotMatch(article, /goedkoop/i);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak/i);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, AANVRAAG_H1);
+        assert.equal(articles[0].datePublished, '2026-12-01');
+        assert.equal(articles[0].dateModified, '2026-12-01');
+        assert.equal(articles[0].author.name, 'Niels Alderding');
+        assert.equal(articles[0].publisher.name, 'arbeidsdeskundig.com');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + AANVRAAG_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 6);
+        const names = faqs[0].mainEntity.map((q) => q.name);
+        assert.ok(names.includes('Wie voert een arbeidsdeskundig onderzoek uit?'));
+        assert.ok(names.includes('Kan ik het onderzoek via de arbodienst laten doen?'));
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-onderzoek-laten-uitvoeren\.png"/);
+        const img = await fetch(base + '/assets/og/' + AANVRAAG_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + AANVRAAG_PATH + '</loc><lastmod>2026-12-01</lastmod>'));
+        assert.equal((xml.match(new RegExp(AANVRAAG_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Onderzoek laten uitvoeren\\]\\(https://www\\.arbeidsdeskundig\\.com' + AANVRAAG_PATH + '\\): wie het aanvraagt'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(AANVRAAG_SLUG));
+
+        for (const related of [
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/werknemer-zelf-aanvragen',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + AANVRAAG_PATH + '"'), related);
+        }
+    });
+});
+

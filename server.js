@@ -166,6 +166,8 @@ const KENNISBANK_SLUG_REDIRECTS = {
     'second-opinion': 'second-opinion-arbeidsdeskundige',
     // Hybride pagina (title/H1 over WGA en IVA). De loonsanctie-uitleg staat op de dossierpagina.
     'loonsanctie': 'loonsanctie-voorkomen-dossierfouten',
+    // Korte slug van de eerstejaarsevaluatie. De uitleg staat op de doelpagina.
+    'jaarsevaluatie': 'eerstejaarsevaluatie-arbeidsdeskundige',
 };
 
 // personaData is pure JSON. Haakjes binnen strings (een linkmarkering of een

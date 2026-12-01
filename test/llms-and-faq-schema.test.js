@@ -55,9 +55,12 @@ describe('llms.txt', () => {
         const txt = await res.text();
 
         assert.match(txt, /^# arbeidsdeskundig\.com/m);
-        assert.match(txt, /vanaf €999/);
-        assert.match(txt, /in sommige gevallen bij een vroegtijdig onderzoek/);
-        assert.match(txt, /€1\.149,-/);
+        assert.match(txt, /vanaf €1\.095/);
+        assert.match(txt, /MKB klein/);
+        assert.match(txt, /€1\.195/);
+        assert.match(txt, /tot 8% korting/);
+        assert.match(txt, /afhankelijk van de trajectprijs/);
+        assert.doesNotMatch(txt, /vanaf €999|€1\.149|€1\.179|€1\.449/);
         assert.match(txt, /binnen 24 uur/i);
         assert.match(txt, /## Wat we wel doen/);
         assert.match(txt, /## Wat we niet doen/);
@@ -140,7 +143,7 @@ describe('llms.txt', () => {
         const res = await fetch(base + '/.well-known/llms.txt');
         assert.equal(res.status, 200);
         const txt = await res.text();
-        assert.match(txt, /vanaf €999/);
+        assert.match(txt, /vanaf €1\.095/);
         assert.match(txt, /\/aanmelden/);
     });
 });
@@ -217,13 +220,15 @@ describe('homepage JSON-LD organization, website and logo', () => {
         const online = offers.find((o) => o.name === 'Arbeidsdeskundig onderzoek (online)');
         const fysiek = offers.find((o) => o.name === 'Arbeidsdeskundig onderzoek (fysiek)');
         assert.equal(online.priceCurrency, 'EUR');
-        assert.equal(online.price, '999');
+        assert.equal(online.price, '1095');
         assert.equal(fysiek.priceCurrency, 'EUR');
-        // Vloer is de vanaf-prijs plus de ongewijzigde fysieke toeslag (999 + 295).
-        // Het staffeltarief tot 5 medewerkers is €1.149; klein plus fysiek is dan
-        // 1444, maar dit Offer is de vloer, niet die staffelrij.
-        assert.equal(fysiek.price, '1294');
-        assert.match(org.description, /vanaf €999,-/);
+        // Vloer is de instapprijs plus de locatietoeslag (1095 + 225).
+        assert.equal(fysiek.price, '1320');
+        assert.equal(online.priceSpecification.valueAddedTaxIncluded, false);
+        const groot = offers.find((o) => /MKB groot/.test(o.name));
+        assert.equal(groot.price, '1195');
+        assert.match(org.description, /vanaf €1\.095,-/);
+        assert.doesNotMatch(org.description, /€999/);
     });
 });
 
@@ -302,7 +307,7 @@ describe('FAQPage structured data is page-specific', () => {
             'Wat kost een arbeidsdeskundig onderzoek?',
             'Kan het onderzoek ook fysiek?',
         ]);
-        assert.match(pages[0].mainEntity[0].acceptedAnswer.text, /€999/);
+        assert.match(pages[0].mainEntity[0].acceptedAnswer.text, /€1\.095/);
         assert.doesNotMatch(graphTypes(html).join(','), /FAQPage.*FAQPage/);
         assert.ok(!graphTypes(html).includes('FAQPage') || pages.length === 1);
         assert.ok(!parseLdJsonBlocks(html).some((b) => Array.isArray(b['@graph']) && b['@graph'].some((n) => n['@type'] === 'FAQPage')));
@@ -316,7 +321,8 @@ describe('FAQPage structured data is page-specific', () => {
         assert.equal(pages.length, 1);
         assert.ok(pages[0].mainEntity.length >= 14, `expected full FAQ, got ${pages[0].mainEntity.length}`);
         assert.ok(pages[0].mainEntity.some((q) => /second opinion/i.test(q.name)));
-        assert.ok(pages[0].mainEntity.some((q) => /€999/.test(q.acceptedAnswer.text)));
+        assert.ok(pages[0].mainEntity.some((q) => /€1\.095/.test(q.acceptedAnswer.text)));
+        assert.ok(pages[0].mainEntity.some((q) => /tot 8% korting/.test(q.acceptedAnswer.text)));
         assert.match(html, /id="faq-list"[^>]*>[\s\S]*Wat kost een arbeidsdeskundig onderzoek\?/);
         assert.match(html, /id="faq-list"[^>]*>[\s\S]*Is een arbeidsdeskundig onderzoek verplicht\?/);
     });

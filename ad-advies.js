@@ -16,6 +16,7 @@ const {
 } = require('./lead-validation');
 
 const DISCLAIMER = 'Dit is een automatisch gegenereerd, indicatief advies op basis van jouw invoer. Het is geen medisch advies, geen vervanging van een arbeidsdeskundig onderzoek en er kunnen geen rechten aan worden ontleend. De juistheid en adequaatheid voor jouw situatie zijn niet gegarandeerd. Voer geen medische informatie in.';
+const TARIEF_TEKST = 'Een volwaardig arbeidsdeskundig onderzoek start vanaf €1.095 excl. btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Onderzoek op locatie +€225. Spoed of tolk +€195. Combineer je het onderzoek met een spoor 2-traject, dan krijg je tot 10% op de spoor 2-trajectprijs, ofwel €200 à €400 per traject, afhankelijk van de trajectprijs. Dat kan van de prijs van het onderzoek af, zodat je soms ver onder de €1.000 uitkomt.';
 
 const MEDISCH_FOUT = 'We kunnen dit niet verwerken. Haal medische gegevens weg (geen diagnoses, ziektes, medicatie of behandelingen) en haal nummers zoals een BSN weg. Beschrijf alleen wat iemand wel en niet kan.';
 
@@ -455,6 +456,7 @@ function systeemPrompt() {
         'Kader: de WIA, de Wet verbetering poortwachter, spoor 1 en spoor 2, en passende arbeid.',
         'Een loonwaarde noem je alleen kwalitatief, bijvoorbeeld beperkt, redelijk of goed. Noem geen percentage als loonwaarde. Het werkpercentage in de invoer is het percentage dat iemand nu werkt, niet de loonwaarde.',
         'Gebruik alleen de feiten uit de invoer en de meegestuurde Poortwachter-datums. Verzin geen ECLI-nummers, geen bedragen, geen boetes en geen statistieken. Als iets niet uit de invoer volgt, zeg dan dat het ontbreekt.',
+        'Noem in het advies zelf geen tarief. Het officiële tarief zetten wij eronder. Dat tarief, en geen ander bedrag, is: ' + TARIEF_TEKST,
         'Medische gegevens horen niet in de invoer. Ga er niet op in en noem geen diagnose.',
         'Antwoord alleen met JSON, zonder markdown, in precies deze velden: samenvatting, belastbaarheid, spoor1, spoor2, tijdlijn, risicos, vervolgstappen.',
         'samenvatting: kort beeld van functie, beperkingen, werkpercentage en verzuimduur.',
@@ -775,6 +777,11 @@ function schrijfPdf(rec) {
         }
 
         doc.moveDown(0.8);
+        zorgVoorKopruimte(doc);
+        doc.fillColor(ink).fontSize(12).font('Helvetica-Bold').text('Tarief van een volwaardig onderzoek', { width });
+        doc.moveDown(0.2);
+        doc.fillColor('#222222').fontSize(10).font('Helvetica').text(TARIEF_TEKST, { width, lineGap: 2 });
+        doc.moveDown(0.8);
         doc.fillColor(amber).rect(56, doc.y, width, 2).fill();
         doc.moveDown(0.5);
         doc.fillColor(muted).fontSize(8).font('Helvetica').text(DISCLAIMER, { width, lineGap: 1 });
@@ -923,6 +930,7 @@ module.exports = {
     elfproef,
     validateAdviesLead,
     adviesMailFields,
+    TARIEF_TEKST,
     safeSubject,
     fallbackSecties,
     register,

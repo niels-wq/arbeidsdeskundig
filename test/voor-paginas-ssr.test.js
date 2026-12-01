@@ -111,7 +111,7 @@ describe('SEO: /voor pages render their own content without JavaScript', () => {
             '/voor/hr-adviseur': ['meerdere verzuimdossiers', 'randje van een loonsanctie'],
             '/voor/werknemer': ['Je diagnose wordt nooit', 'Twijfel over de eigen functie'],
             '/voor/casemanager': ['spin in het web', 'Snel schakelen bij een complex dossier'],
-            '/voor/directeur-eigenaar': ['vanaf €999,-', 'Een loonsanctie op tijd voorkomen'],
+            '/voor/directeur-eigenaar': ['vanaf €1.095,-', 'Een loonsanctie op tijd voorkomen'],
             '/voor/letselschadejurist': ['verlies aan verdienvermogen', 'Objectieve onderbouwing bij een geschil'],
         };
         for (const [path, phrases] of Object.entries(markers)) {

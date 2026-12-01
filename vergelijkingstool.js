@@ -14,7 +14,7 @@
 
     const PEILDATUM = '28-11-2026';
     const PEILDATUM_LANG = '28 november 2026';
-    const EIGEN_AD = 'Vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek';
+    const EIGEN_AD = 'Vanaf €1.095,- excl. btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Onderzoek op locatie +€225. Spoed of tolk +€195. Combineer je het onderzoek met een spoor 2-traject, dan krijg je tot 10% op de spoor 2-trajectprijs, ofwel €200 à €400 per traject, afhankelijk van de trajectprijs. Dat kan van de prijs van het onderzoek af, zodat je soms ver onder de €1.000 uitkomt.';
     const CTA_LABEL = 'Vraag een offerte op maat aan';
     const DISCLAIMER = 'Vergelijking op basis van openbare informatie van aanbieders, peildatum 28 november 2026. Prijzen zijn exclusief btw tenzij anders vermeld en kunnen afwijken; controleer actuele tarieven bij de aanbieder. Bandbreedtes zijn berekend uit openbare tarieven van derden, zonder ons eigen aanbod. Ziet u een onjuistheid? Laat het ons weten.';
 

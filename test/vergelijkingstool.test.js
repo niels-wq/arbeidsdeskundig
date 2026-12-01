@@ -76,7 +76,9 @@ describe('vergelijkingstool pagina', () => {
             'Laat het ons weten.',
             '<a href="mailto:info@arbeidsdeskundig.com?subject=Onjuistheid%20in%20de%20vergelijkingstool">Laat het ons weten</a>.'
         )), 'disclaimer wijkt af');
-        assert.match(html, /Vanaf €999,- excl\. btw, in sommige gevallen bij een vroegtijdig onderzoek/);
+        assert.match(html, /Vanaf €1\.095,- excl\. btw/);
+        assert.match(html, /€1\.195/);
+        assert.match(html, /tot 8% korting/);
         assert.match(html, /Vraag een offerte op maat aan/);
         assert.match(html, /\/aanmelden\?bron=vergelijkingstool/);
         assert.match(html, /id="vgl-sticky"/);
@@ -146,7 +148,7 @@ describe('vergelijkingstool pagina', () => {
 
     it('staat in de sitemap, in llms.txt, op home, in de kennisbank, het kostenartikel en de footer', async () => {
         const xml = await (await fetch(base + '/sitemap.xml')).text();
-        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies<\/loc><lastmod>2026-11-28<\/lastmod>/);
+        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies<\/loc><lastmod>2026-12-01<\/lastmod>/);
         const llms = await (await fetch(base + '/llms.txt')).text();
         assert.match(llms, /https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies/);
         assert.ok(llms.length < 13200, 'llms.txt te lang: ' + llms.length);
@@ -162,9 +164,10 @@ describe('vergelijkingstool pagina', () => {
 
         const kosten = await (await fetch(base + '/kennisbank/kosten-arbeidsdeskundig-onderzoek')).text();
         assert.match(kosten, /vergelijking van interventies/);
-        assert.match(kosten, /€1\.149/);
-        assert.match(kosten, /€1\.179/);
-        assert.match(kosten, /€1\.449/);
+        assert.match(kosten, /€1\.095/);
+        assert.match(kosten, /€1\.195/);
+        assert.match(kosten, /tot 8% korting/);
+        assert.doesNotMatch(kosten, /€1\.149|€1\.179|€1\.449|vanaf €999/);
     });
 });
 
@@ -204,7 +207,9 @@ describe('vergelijkingstool berekening', () => {
         assert.equal(mv.eigenAd, true);
         assert.equal(mv.prijzen.length, 0);
         const html = vgl.renderApp(model, Object.assign(vgl.defaultState(), { interventie: 'arbeidsdeskundig-onderzoek', medewerkers: '20', dossiers: '2' }));
-        assert.match(html, /Vanaf €999,- excl\. btw, in sommige gevallen bij een vroegtijdig onderzoek/);
+        assert.match(html, /Vanaf €1\.095,- excl\. btw/);
+        assert.match(html, /€1\.195/);
+        assert.match(html, /tot 8% korting/);
         assert.doesNotMatch(html, /€1\.149/);
         assert.doesNotMatch(html, /5\/5/);
 

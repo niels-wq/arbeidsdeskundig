@@ -243,14 +243,14 @@ const siteFaqs = extractSiteFaqs(INDEX_HTML);
 
 // Twee vragen die daadwerkelijk in de homepage-HTML staan (niet de volledige FAQ).
 const HOME_VISIBLE_FAQ = [
-    ['Wat kost een arbeidsdeskundig onderzoek?', 'Vanaf €999,- exclusief btw, in sommige gevallen bij een vroegtijdig onderzoek. Het exacte tarief hangt af van bedrijfsgrootte. Zie de volledige FAQ voor alle tarieven.'],
+    ['Wat kost een arbeidsdeskundig onderzoek?', 'Vanaf €1.095,- exclusief btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Onderzoek op locatie +€225. Spoed of tolk +€195. Zie de volledige FAQ voor alle tarieven.'],
     ['Kan het onderzoek ook fysiek?', 'Ja. Online is het snelst en standaard inbegrepen, maar een bezoek op locatie is altijd bespreekbaar, bijvoorbeeld als een werkplekonderzoek meerwaarde heeft.'],
 ];
 
 console.log(`[seo] ${posts.length} kennisbank-artikelen, ${personas.length} doelgroep-pagina's en ${siteFaqs.length} FAQ-vragen geladen`);
 const TITLE_SUFFIX = ' | Arbeidsdeskundig.com';
 const DEFAULT_TITLE = 'Arbeidsdeskundig onderzoek online' + TITLE_SUFFIX;
-const DEFAULT_DESC = 'Arbeidsdeskundig onderzoek vanaf €999,-, in sommige gevallen bij een vroegtijdig onderzoek. Online of fysiek, door heel Nederland. Specialist in WGA, Ziektewet en Wet Poortwachter.';
+const DEFAULT_DESC = 'Arbeidsdeskundig onderzoek vanaf €1.095,- excl. btw. MKB klein (minder dan 25 medewerkers) €1.095, MKB groot, tussenpersoon of arbodienst €1.195. Online of fysiek, door heel Nederland. Specialist in WGA, Ziektewet en Wet Poortwachter.';
 
 // Fallback als een pagina nog geen seoTitle heeft. Bestaande seoTitle-waarden
 // (al met het juiste achtervoegsel) gaan hier niet doorheen.
@@ -537,18 +537,18 @@ function placeInHetKortAfterH1(html) {
     return without.slice(0, insertAt) + '\n' + block.html + '\n' + without.slice(insertAt);
 }
 
-const TARIFF_TABLE_2026 = `<table id="tarieven-2026">
-<caption>Tarieven 2026</caption>
+const TARIFF_TABLE_2026 = `<table id="tarieven-2027">
+<caption>Tarieven 2027</caption>
 <thead>
 <tr><th scope="col">Onderdeel</th><th scope="col">Tarief excl. btw</th></tr>
 </thead>
 <tbody>
-<tr><th scope="row">Vanaf, bij vaste afspraken</th><td>€999</td></tr>
-<tr><th scope="row">Standaard online, tot 5 medewerkers, kleine stichtingen en vrijwilligersorganisaties</th><td>€1.149</td></tr>
-<tr><th scope="row">Standaard online, tot 100 medewerkers</th><td>€1.179</td></tr>
-<tr><th scope="row">Standaard online, groot zakelijk</th><td>€1.449</td></tr>
-<tr><th scope="row">Fysiek</th><td>+€295</td></tr>
-<tr><th scope="row">Spoed</th><td>+€300</td></tr>
+<tr><th scope="row">Vanaf</th><td>€1.095</td></tr>
+<tr><th scope="row">MKB klein, minder dan 25 medewerkers</th><td>€1.095</td></tr>
+<tr><th scope="row">MKB groot, tussenpersoon of arbodienst</th><td>€1.195</td></tr>
+<tr><th scope="row">Vaste samenwerkingspartners, pilot, bulk of stichting met meer dan 50 medewerkers</th><td>tot 8% korting</td></tr>
+<tr><th scope="row">Onderzoek op locatie</th><td>+€225</td></tr>
+<tr><th scope="row">Spoed of tolk</th><td>+€195</td></tr>
 </tbody>
 </table>`;
 
@@ -1228,7 +1228,7 @@ app.get('/over-ons', (req, res) => {
 app.get('/offerte-aanvragen', (req, res) => {
     renderPage(res, {
         title: 'Offerte aanvragen' + TITLE_SUFFIX,
-        description: 'Vraag vrijblijvend een offerte aan. Vanaf €999,-, in sommige gevallen bij een vroegtijdig onderzoek, reactie binnen 24 uur, 4,9/5. Of plan eerst 15 minuten kennismaking.',
+        description: 'Vraag vrijblijvend een offerte aan. Vanaf €1.095,- excl. btw, reactie binnen 24 uur, 4,9/5. Of plan eerst 15 minuten kennismaking.',
         canonicalPath: '/offerte-aanvragen',
         route: { view: 'offerte' },
     });
@@ -1237,7 +1237,7 @@ app.get('/offerte-aanvragen', (req, res) => {
 app.get('/aanmelden', (req, res) => {
     renderPage(res, {
         title: 'Aanmelden arbeidsdeskundig onderzoek' + TITLE_SUFFIX,
-        description: 'Meld je aan voor een arbeidsdeskundig onderzoek. Vanaf €999,-, in sommige gevallen bij een vroegtijdig onderzoek, binnen 24 uur opgepakt. Of plan eerst 15 minuten kennismaking.',
+        description: 'Meld je aan voor een arbeidsdeskundig onderzoek. Vanaf €1.095,- excl. btw, binnen 24 uur opgepakt. Of plan eerst 15 minuten kennismaking.',
         canonicalPath: '/aanmelden',
         route: { view: 'aanmelden' },
     });
@@ -1596,7 +1596,7 @@ function buildLlmsTxt() {
 
     return `# arbeidsdeskundig.com
 
-> Arbeidsdeskundig onderzoek vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek. Online of fysiek, door heel Nederland. Binnen 24 uur opgepakt. UWV-proof, door geregistreerde arbeidsdeskundigen.
+> Arbeidsdeskundig onderzoek vanaf €1.095,- excl. btw. MKB klein (minder dan 25 medewerkers) €1.095, MKB groot, tussenpersoon of arbodienst €1.195. Online of fysiek, door heel Nederland. Binnen 24 uur opgepakt. UWV-proof, door geregistreerde arbeidsdeskundigen.
 
 arbeidsdeskundig.com is het platform voor arbeidsdeskundig onderzoek bij de Wet Poortwachter, WGA, Ziektewet en WIA. 1.500+ onderzoeken, gemiddeld 4,9/5 op Google.
 
@@ -1618,12 +1618,10 @@ arbeidsdeskundig.com is het platform voor arbeidsdeskundig onderzoek bij de Wet 
 
 ## Prijzen (2027, excl. btw)
 
-- Vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek
-- Tot 5 medewerkers, kleine stichtingen of vrijwilligersorganisaties: €1.149,-
-- Tot 100 medewerkers: €1.179,-
-- Groot zakelijk: €1.449,-
-- Fysiek onderzoek: +€295,-; spoedonderzoek: +€300,-
-- Exact tarief volgt uit de offerte; het tarief hangt af van bedrijfsgrootte, niet van dossiercomplexiteit
+- Vanaf €1.095. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195
+- Partners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting, geen vast bedrag
+- Onderzoek op locatie +€225. Spoed of tolk +€195
+- Spoor 2: tot 10% op de trajectprijs, ofwel €200 à €400 per traject, afhankelijk van de trajectprijs. Kan van de onderzoeksprijs af
 
 ## Reactietijd
 
@@ -1635,7 +1633,7 @@ Complementair, geen concurrentie. [matchvermogen.nl](https://matchvermogen.nl) i
 
 ## Belangrijkste pagina's
 
-- [Home](${BASE_URL}/): diensten, tarieven vanaf €999,-, werkwijze
+- [Home](${BASE_URL}/): diensten, tarieven vanaf €1.095,-, werkwijze
 - [Offerte aanvragen](${BASE_URL}/offerte-aanvragen): vrijblijvende offerte, reactie binnen 24 uur
 - [Aanmelden](${BASE_URL}/aanmelden): onderzoek starten, binnen 24 uur opgepakt
 - [Kennisbank](${BASE_URL}/kennisbank): alle artikelen per onderwerp
@@ -1839,15 +1837,14 @@ async function deliverSalesLead({ kind, lead, rawFields, notifySubject, notifyHt
 const PDFDocument = require('pdfkit');
 
 const OFFERTE_GROOTTE_LABELS = {
-    klein: 'Tot 5 medewerkers / stichting',
-    midden: 'Tot 100 medewerkers',
-    groot: 'Groot zakelijk',
+    'mkb-klein': 'MKB klein (minder dan 25 medewerkers)',
+    'mkb-groot': 'MKB groot, tussenpersoon of arbodienst',
 };
-const OFFERTE_PRICE_TIERS = { klein: 1149, midden: 1179, groot: 1449 };
+const OFFERTE_PRICE_TIERS = { 'mkb-klein': 1095, 'mkb-groot': 1195 };
 
 function berekenOffertePrijs(grootte, vorm) {
-    const basis = OFFERTE_PRICE_TIERS[grootte] || OFFERTE_PRICE_TIERS.midden;
-    const fysiekToeslag = vorm === 'Fysiek' ? 295 : 0;
+    const basis = OFFERTE_PRICE_TIERS[grootte] || OFFERTE_PRICE_TIERS['mkb-klein'];
+    const fysiekToeslag = vorm === 'Fysiek' ? 225 : 0;
     return { basis, fysiekToeslag, totaal: basis + fysiekToeslag };
 }
 
@@ -1920,7 +1917,7 @@ function genereerOffertePdf(fields) {
     const bedrijf = fields.bedrijf || '';
     const email = fields.email || '';
     const telefoon = fields.telefoon || '';
-    const grootte = fields.grootte || 'midden';
+    const grootte = fields.grootte || 'mkb-klein';
     const vorm = fields.vorm || 'Online';
     const omschrijving = fields.omschrijving || '';
     const { basis, fysiekToeslag, totaal } = berekenOffertePrijs(grootte, vorm);
@@ -1975,7 +1972,7 @@ function genereerOffertePdf(fields) {
         const rows = [
             ['Dienst', 'Arbeidsdeskundig onderzoek'],
             ['Vorm', vorm === 'Fysiek' ? 'Fysiek, op locatie' : (vorm === 'Online' ? 'Online' : 'Nog te bepalen')],
-            ['Bedrijfsgrootte', OFFERTE_GROOTTE_LABELS[grootte] || OFFERTE_GROOTTE_LABELS.midden],
+            ['Optie', OFFERTE_GROOTTE_LABELS[grootte] || OFFERTE_GROOTTE_LABELS['mkb-klein']],
         ];
         rows.forEach(([k, v]) => {
             doc.fillColor(muted).fontSize(9.5).font('Helvetica').text(k, 56, y, { width: 150 });
@@ -1999,7 +1996,7 @@ function genereerOffertePdf(fields) {
         doc.fillColor(ink).fontSize(9.5).font('Helvetica').text(euro(basis), 400, y, { width: 130, align: 'right' });
         y += 18;
         if (fysiekToeslag) {
-            doc.fillColor(muted).fontSize(9.5).font('Helvetica').text('Toeslag fysiek onderzoek', 56, y);
+            doc.fillColor(muted).fontSize(9.5).font('Helvetica').text('Toeslag onderzoek op locatie', 56, y);
             doc.fillColor(ink).fontSize(9.5).font('Helvetica').text(euro(fysiekToeslag), 400, y, { width: 130, align: 'right' });
             y += 18;
         }
@@ -2020,6 +2017,10 @@ function genereerOffertePdf(fields) {
             doc.fillColor(muted).fontSize(9).font('Helvetica').text('We gaan snel en graag voor je aan de slag.', 56 + photoSize + 16, y + 20, { width: doc.page.width - 112 - photoSize - 16 });
             y += photoSize + 24;
         }
+
+        const kortingTekst = 'Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Die korting is geen vast bedrag. Combineer je het onderzoek met een spoor 2-traject, dan krijg je tot 10% op de spoor 2-trajectprijs, ofwel €200 à €400 per traject, afhankelijk van de trajectprijs. Dat kan van de prijs van het onderzoek af, zodat je soms ver onder de €1.000 uitkomt.';
+        doc.fillColor(muted).fontSize(8.5).font('Helvetica').text(kortingTekst, 56, y, { width: doc.page.width - 112, lineBreak: true });
+        y += doc.heightOfString(kortingTekst, { width: doc.page.width - 112 }) + 16;
 
         const disclaimerTekst = 'Deze offerte is geheel vrijblijvend en verplicht tot niets. Reactie op eventuele vervolgvragen meestal binnen 24 uur. ' +
             'Prijzen zijn exclusief btw. Aan deze offerte kunnen geen rechten worden ontleend na de vermelde geldigheidsdatum.';

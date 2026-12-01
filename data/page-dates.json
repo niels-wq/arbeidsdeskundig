@@ -28,7 +28,7 @@
     },
     "investering": {
       "datePublished": "2026-09-01",
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "spoor2": {
       "datePublished": "2026-09-01",
@@ -36,7 +36,7 @@
     },
     "online-fysiek": {
       "datePublished": "2026-09-01",
-      "dateModified": "2026-09-01"
+      "dateModified": "2026-12-01"
     },
     "whk": {
       "datePublished": "2026-09-01",
@@ -180,7 +180,7 @@
     },
     "kosten-geen-onderzoek": {
       "datePublished": "2026-09-01",
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "burn-out-re-integratie": {
       "datePublished": "2026-09-01",
@@ -220,7 +220,7 @@
     },
     "second-opinion-arbeidsdeskundige": {
       "datePublished": "2026-09-01",
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "zzp-arbeidsongeschiktheid": {
       "datePublished": "2026-09-01",
@@ -304,15 +304,15 @@
     },
     "kosten-arbeidsdeskundig-onderzoek": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-10-28"
+      "dateModified": "2026-12-01"
     },
     "arbeidsdeskundig-onderzoek-na-1-jaar-ziekte": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-11-23"
+      "dateModified": "2026-12-01"
     },
     "verplicht-arbeidsdeskundig-onderzoek": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-11-10"
+      "dateModified": "2026-12-01"
     },
     "tips-werknemer-arbeidsdeskundig-onderzoek": {
       "datePublished": "2026-09-17",
@@ -324,15 +324,15 @@
     },
     "riv-toets-bedrijfsarts-leidend": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "beslistermijn-wia-16-weken": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "arbeidsdeskundig-onderzoek-gids": {
       "datePublished": "2026-09-18",
-      "dateModified": "2026-11-23"
+      "dateModified": "2026-12-01"
     },
     "belastbaarheid-verouderd-nieuwe-fml-izp": {
       "datePublished": "2026-09-18",
@@ -368,7 +368,7 @@
     },
     "goedkoopste-arbeidsdeskundig-onderzoek": {
       "datePublished": "2026-10-12",
-      "dateModified": "2026-10-28"
+      "dateModified": "2026-12-01"
     },
     "taalbeheersing-passende-functies-arbeidsdeskundige": {
       "datePublished": "2026-10-14",
@@ -389,37 +389,37 @@
   },
   "pages": {
     "/": {
-      "dateModified": "2026-11-10"
+      "dateModified": "2026-12-01"
     },
     "/rekentool": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "/keuzehulp": {
       "dateModified": "2026-09-01"
     },
     "/veelgestelde-vragen": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "/over-ons": {
       "dateModified": "2026-09-01"
     },
     "/offerte-aanvragen": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "/aanmelden": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "/kennisbank": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "/arbeidsdeskundige-met-tolk": {
       "dateModified": "2026-10-22"
     },
     "/ad-advies-generator": {
-      "dateModified": "2026-11-28"
+      "dateModified": "2026-12-01"
     },
     "/vergelijken-interventies": {
-      "dateModified": "2026-11-28"
+      "dateModified": "2026-12-01"
     }
   },
   "personas": {
@@ -436,7 +436,7 @@
       "dateModified": "2026-11-17"
     },
     "directeur-eigenaar": {
-      "dateModified": "2026-10-22"
+      "dateModified": "2026-12-01"
     },
     "letselschadejurist": {
       "dateModified": "2026-09-01"

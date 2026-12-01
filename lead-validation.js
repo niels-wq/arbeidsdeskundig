@@ -28,7 +28,7 @@ const WET_VALUES = new Set([
     'Ziektewet',
 ]);
 const VORM_VALUES = new Set(['Online', 'Fysiek', 'Weet niet']);
-const GROOTTE_VALUES = new Set(['klein', 'midden', 'groot']);
+const GROOTTE_VALUES = new Set(['mkb-klein', 'mkb-groot']);
 
 const HONEYPOT_KEY = /(^|-)(website|url|honeypot|_hp)$/i;
 

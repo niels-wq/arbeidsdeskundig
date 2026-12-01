@@ -160,7 +160,11 @@ describe('AD-adviesgenerator, pagina', () => {
         }
 
         const xml = await (await fetch(base + '/sitemap.xml')).text();
-        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/ad-advies-generator<\/loc><lastmod>2026-11-28<\/lastmod>/);
+        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/ad-advies-generator<\/loc><lastmod>2026-12-01<\/lastmod>/);
+        assert.match(html, /vanaf €1\.095/);
+        assert.match(html, /€1\.195/);
+        assert.match(advies.TARIEF_TEKST, /tot 8% korting/);
+        assert.match(advies.systeemPrompt(), /€1\.095/);
         const llms = await (await fetch(base + '/llms.txt')).text();
         assert.match(llms, /https:\/\/www\.arbeidsdeskundig\.com\/ad-advies-generator/);
         assert.match(llms, /AD-adviesgenerator/);

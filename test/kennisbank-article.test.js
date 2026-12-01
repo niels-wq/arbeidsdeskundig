@@ -627,7 +627,7 @@ describe('kennisbank hub: gids arbeidsdeskundig onderzoek', () => {
         }
         assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
         assert.match(body, /matchvermogen\.nl/);
-        assert.match(body, /vanaf €999,-, in sommige gevallen bij een vroegtijdig onderzoek/);
+        assert.match(body, /vanaf €1\.095,- excl\. btw/);
         assert.doesNotMatch(body, /€1\.149|€1\.179|€1\.449|\+€295|\+€300/);
         assert.doesNotMatch(body, /Dit artikel wordt binnenkort toegevoegd/);
         assert.doesNotMatch(body, /Doe de gratis keuzehulp/);
@@ -651,7 +651,7 @@ describe('kennisbank hub: gids arbeidsdeskundig onderzoek', () => {
         const articles = blocks.filter((b) => b['@type'] === 'Article');
         assert.equal(articles.length, 1);
         assert.equal(articles[0].headline, H1);
-        assert.equal(articles[0].dateModified, '2026-11-23');
+        assert.equal(articles[0].dateModified, '2026-12-01');
         const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
         assert.equal(faqs.length, 1);
         assert.ok(faqs[0].mainEntity.length >= 5 && faqs[0].mainEntity.length <= 6);
@@ -673,7 +673,7 @@ describe('kennisbank hub: gids arbeidsdeskundig onderzoek', () => {
         assert.equal(res.status, 200);
         const xml = await res.text();
         assert.match(xml, new RegExp(`https://www\\.arbeidsdeskundig\\.com${GIDS_PATH}`));
-        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/kennisbank\/arbeidsdeskundig-onderzoek-gids<\/loc><lastmod>2026-11-23<\/lastmod>/);
+        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/kennisbank\/arbeidsdeskundig-onderzoek-gids<\/loc><lastmod>2026-12-01<\/lastmod>/);
         assert.equal((xml.match(new RegExp(GIDS_SLUG, 'g')) || []).length, 1);
         for (const slug of GIDS_CLUSTER) {
             assert.notEqual(slug, GIDS_SLUG);
@@ -1598,7 +1598,7 @@ const GOEDKOOP_SLUG = 'goedkoopste-arbeidsdeskundig-onderzoek';
 const GOEDKOOP_PATH = '/kennisbank/' + GOEDKOOP_SLUG;
 const GOEDKOOP_TITLE = 'Goedkoopste arbeidsdeskundig onderzoek | Arbeidsdeskundig.com';
 const GOEDKOOP_H1 = 'Goedkoopste arbeidsdeskundig onderzoek: waar je op let (2026)';
-const GOEDKOOP_META = 'Goedkoopste arbeidsdeskundig onderzoek: vanaf €999 bij vaste afspraken; standaard online €1.149 / €1.179 / €1.449 afhankelijk van bedrijfsgrootte; fysiek +€295; spoed +€300 (excl. btw).';
+const GOEDKOOP_META = 'Goedkoopste arbeidsdeskundig onderzoek: vanaf €1.095. MKB klein €1.095, MKB groot €1.195. Tot 8% korting. Locatie +€225, spoed of tolk +€195 (excl. btw).';
 const GOEDKOOP_STEEKPROEF = 'steekproef van 9 openbare tarieflijsten (oktober 2026): laagste ca. € 1.049, hoogste ca. € 1.625 excl. btw, middengebied ca. € 1.250-1.400';
 
 describe('kennisbank article: goedkoopste arbeidsdeskundig onderzoek', () => {
@@ -1638,14 +1638,16 @@ describe('kennisbank article: goedkoopste arbeidsdeskundig onderzoek', () => {
         assert.match(body, /<h2>Cijfers zonder bruikbare openbare bron<\/h2>/);
         assert.match(body, /<h2>Hoe wij het doen<\/h2>/);
         assert.match(body, new RegExp(GOEDKOOP_STEEKPROEF.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-        assert.match(body, /draagkracht van de onderneming/);
-        assert.match(body, /tussen hoog en laag/);
-        assert.match(body, /vanaf €999 bij vaste afspraken; standaard online €1\.149 \/ €1\.179 \/ €1\.449 afhankelijk van bedrijfsgrootte; fysiek \+€295; spoed \+€300 \(excl\. btw\)/);
+        assert.match(body, /stemmen de prijs af op de organisatie/);
+        assert.match(body, /onder het middengebied/);
+        assert.match(body, /vanaf €1\.095/);
+        assert.match(body, /€1\.195/);
+        assert.match(body, /tot 8% korting/);
         assert.doesNotMatch(body, /in sommige gevallen bij een vroegtijdig onderzoek/);
         const tariffAt = html.indexOf('</h1>', html.indexOf('id="artikel-titel"'));
         const tariffLead = html.slice(tariffAt, tariffAt + 1400);
-        assert.match(tariffLead, /^<\/h1>\s*<table id="tarieven-2026">/);
-        assert.match(tariffLead, /<caption>Tarieven 2026<\/caption>/);
+        assert.match(tariffLead, /^<\/h1>\s*<table id="tarieven-2027">/);
+        assert.match(tariffLead, /<caption>Tarieven 2027<\/caption>/);
         assert.doesNotMatch(body, /<table/i);
         assert.doesNotMatch(body, /vergelijk/i);
         assert.doesNotMatch(body, /onafhankelijke gids/i);
@@ -1689,9 +1691,9 @@ describe('kennisbank article: goedkoopste arbeidsdeskundig onderzoek', () => {
         assert.equal(articles.length, 1);
         assert.equal(articles[0].headline, GOEDKOOP_H1);
         assert.equal(articles[0].datePublished, '2026-10-12');
-        assert.equal(articles[0].dateModified, '2026-10-28');
-        assert.match(html, /Laatst bijgewerkt: 28 oktober 2026/);
-        assert.doesNotMatch(html, /2027/);
+        assert.equal(articles[0].dateModified, '2026-12-01');
+        assert.match(html, /Laatst bijgewerkt: 1 december 2026/);
+        assert.doesNotMatch(html, /vanaf €999|€1\.149|€1\.179|€1\.449/);
         const leadH1 = html.indexOf('id="artikel-titel"');
         const leadKort = html.indexOf('>In het kort<');
         const leadH2 = html.search(/<h2\b/);

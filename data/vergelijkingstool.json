@@ -153,100 +153,69 @@
      "prijs_tekst_tool": null,
      "prijzen": [
       {
-       "label": "Vanaf-tarief bij vaste afspraken",
-       "bedrag": 999,
+       "label": "Vanaf, MKB klein (minder dan 25 medewerkers)",
+       "bedrag": 1095,
        "valuta": "EUR",
        "eenheid": "per onderzoek",
        "prijsbasis": "vast",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
-       "opmerking": "Zie opmerking over de wording op de homepage",
+       "opmerking": "Instapprijs vanaf €1.095 excl. btw. Zelfde bedrag als MKB klein.",
        "bron": "ad_kosten",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Standaard online, tot 5 medewerkers, kleine stichtingen en vrijwilligersorganisaties",
-       "bedrag": 1149,
+       "label": "MKB groot, tussenpersoon of arbodienst",
+       "bedrag": 1195,
        "valuta": "EUR",
        "eenheid": "per onderzoek",
        "prijsbasis": "vast",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
+       "opmerking": "Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Geen vast kortingsbedrag.",
        "bron": "ad_kosten",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Standaard online, tot 100 medewerkers",
-       "bedrag": 1179,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Standaard online, groot zakelijk",
-       "bedrag": 1449,
-       "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
-       "btw": "excl. btw",
-       "tariefjaar": "2026",
-       "soort": "vast",
-       "bron": "ad_kosten",
-       "verificatie": {
-        "waarde_in_bron_aangetroffen": true,
-        "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
-       }
-      },
-      {
-       "label": "Toeslag fysiek onderzoek op locatie",
-       "bedrag": 295,
+       "label": "Toeslag onderzoek op locatie",
+       "bedrag": 225,
        "valuta": "EUR",
        "eenheid": "per onderzoek (toeslag)",
        "prijsbasis": "toeslag",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
        "bron": "ad_kosten",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Toeslag spoed",
-       "bedrag": 300,
+       "label": "Toeslag spoed of tolk",
+       "bedrag": 195,
        "valuta": "EUR",
        "eenheid": "per onderzoek (toeslag)",
        "prijsbasis": "toeslag",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
        "bron": "ad_kosten",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
@@ -330,7 +299,7 @@
       "mv_home",
       "mv_ad_kosten"
      ],
-     "opmerking": "Vanaf-tekst op de homepage luidt: 'Vanaf €999,- excl. btw, in sommige gevallen bij een vroegtijdig onderzoek'; de kostenpagina noemt 'Vanaf, bij vaste afspraken €999'. Wording is niet identiek: zie README, twijfelpunt 1.",
+     "opmerking": "Eigen tarief 2027: vanaf €1.095 excl. btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting. Onderzoek op locatie +€225. Spoed of tolk +€195. De matchvermogen.nl-regels hieronder zijn geciteerde bronprijzen, geen herberekening.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -963,7 +932,7 @@
       "6 tot 100",
       "meer dan 100"
      ],
-     "werking": "Bepaalt het eigen tarief (MV: €1.149 / €1.179 / €1.449 excl. btw). Voor andere aanbieders alleen filter, geen schatting."
+     "werking": "Filter voor andere aanbieders. Het eigen tarief is vast: vanaf €1.095, MKB klein €1.095, MKB groot, tussenpersoon of arbodienst €1.195, excl. btw. Tot 8% korting voor partners, pilot, bulk of een stichting met meer dan 50 medewerkers, geen schatting."
     },
     {
      "id": "vorm",
@@ -973,13 +942,13 @@
       "online",
       "fysiek"
      ],
-     "werking": "Fysiek: +€295 bij eigen aanbod. Vorm kan voor andere aanbieders anders geprijsd zijn (bijv. reiskosten)."
+     "werking": "Onderzoek op locatie: +€225 bij eigen aanbod. Vorm kan voor andere aanbieders anders geprijsd zijn (bijv. reiskosten)."
     },
     {
      "id": "spoed",
      "label": "Spoed nodig",
      "type": "ja/nee",
-     "werking": "Spoed: +€300 bij eigen aanbod, doorlooptijd circa 1 tot 1,5 week."
+     "werking": "Spoed of tolk: +€195 bij eigen aanbod, doorlooptijd circa 1 tot 1,5 week."
     },
     {
      "id": "aantal_dossiers",
@@ -989,7 +958,7 @@
       1,
       50
      ],
-     "werking": "Alleen indicatief: totaalbedrag = openbaar tarief x aantal. Toon 'vaste afspraken vanaf €999' alleen bij vaste afspraken, conform eigen tariefpagina."
+     "werking": "Alleen indicatief: totaalbedrag = openbaar tarief x aantal. Het eigen tarief toont vanaf €1.095, MKB klein €1.095 en MKB groot €1.195."
     },
     {
      "id": "tariefvorm",
@@ -6356,7 +6325,7 @@
   },
   "ad_kosten": {
    "url": "https://www.arbeidsdeskundig.com/kennisbank/kosten-arbeidsdeskundig-onderzoek",
-   "titel": "arbeidsdeskundig.com: kosten arbeidsdeskundig onderzoek 2026",
+   "titel": "arbeidsdeskundig.com: kosten arbeidsdeskundig onderzoek 2027",
    "soort": "eigen site",
    "geraadpleegd": "2026-11-28",
    "http": "200",
@@ -7244,7 +7213,7 @@
  "twijfelpunten": [
   {
    "nr": 1,
-   "tekst": "Eigen wording 'vanaf €999': homepage arbeidsdeskundig.com zegt 'in sommige gevallen bij een vroegtijdig onderzoek', de kostenpagina zegt 'bij vaste afspraken'. Ook oudere MV-artikelen noemen €795 (AD) en €1.295 (spoor 2); nu geldt €999 en €1.895. Kies één formulering voordat de tool live gaat."
+   "tekst": "Besluit 1 december 2026: het eigen AD-tarief is vanaf €1.095 excl. btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Partners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting, geen vast kortingsbedrag. Oudere formuleringen met een lagere vanaf-prijs zijn vervangen."
   },
   {
    "nr": 2,

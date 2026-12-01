@@ -209,7 +209,7 @@ describe('vergelijkingstool pagina', () => {
         assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies<\/loc><lastmod>2026-12-01<\/lastmod>/);
         const llms = await (await fetch(base + '/llms.txt')).text();
         assert.match(llms, /https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies/);
-        assert.ok(llms.length < 13200, 'llms.txt te lang: ' + llms.length);
+        assert.ok(llms.length < 13600, 'llms.txt te lang: ' + llms.length);
         assert.doesNotMatch(llms, /—/);
 
         const home = await (await fetch(base + '/')).text();

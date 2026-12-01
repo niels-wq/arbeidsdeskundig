@@ -96,7 +96,7 @@
     },
     "werknemer-zelf-aanvragen": {
       "datePublished": "2026-09-01",
-      "dateModified": "2026-09-01"
+      "dateModified": "2026-12-01"
     },
     "iva-uitkering": {
       "datePublished": "2026-09-01",
@@ -385,6 +385,10 @@
     "duurzaamheid-wga-iva-arbeidsdeskundige": {
       "datePublished": "2026-11-26",
       "dateModified": "2026-11-26"
+    },
+    "arbeidsdeskundig-onderzoek-laten-uitvoeren": {
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01"
     }
   },
   "pages": {

@@ -140,11 +140,15 @@ describe('vergelijkingstool pagina', () => {
         assert.equal(mv.includes('Best Match'), false);
         assert.equal(bm.includes('Matchvermogen'), false);
         assert.match(mv, /href="https:\/\/matchvermogen\.nl"/);
-        assert.match(mv, /https:\/\/matchvermogen\.nl\/arbeidsdeskundig-onderzoek-kosten\//);
-        assert.match(mv, /€999/);
-        assert.match(mv, /€1\.000/);
-        assert.match(mv, /€500/);
-        assert.match(mv, /€1\.200/);
+        assert.match(mv, /Tarieven 2027 Matchvermogen, excl\. btw/);
+        assert.match(mv, /vanaf/);
+        assert.match(mv, /€1\.095/);
+        assert.match(mv, /€1\.195/);
+        assert.match(mv, /tot 8% korting/);
+        assert.match(mv, /€225/);
+        assert.match(mv, /€195/);
+        assert.match(mv, /€1\.599/);
+        assert.doesNotMatch(mv, /€999|€1\.000|€500|€1\.200/);
         assert.match(bm, /href="https:\/\/bestmatchbv\.nl"/);
         assert.match(bm, /prijs niet openbaar/);
         assert.doesNotMatch(bm, /€/);
@@ -202,7 +206,7 @@ describe('vergelijkingstool pagina', () => {
 
     it('staat in de sitemap, in llms.txt, op home, in de kennisbank, het kostenartikel en de footer', async () => {
         const xml = await (await fetch(base + '/sitemap.xml')).text();
-        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies<\/loc><lastmod>2026-11-28<\/lastmod>/);
+        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies<\/loc><lastmod>2026-12-01<\/lastmod>/);
         const llms = await (await fetch(base + '/llms.txt')).text();
         assert.match(llms, /https:\/\/www\.arbeidsdeskundig\.com\/vergelijken-interventies/);
         assert.ok(llms.length < 13200, 'llms.txt te lang: ' + llms.length);
@@ -218,9 +222,10 @@ describe('vergelijkingstool pagina', () => {
 
         const kosten = await (await fetch(base + '/kennisbank/kosten-arbeidsdeskundig-onderzoek')).text();
         assert.match(kosten, /vergelijking van interventies/);
-        assert.match(kosten, /€1\.149/);
-        assert.match(kosten, /€1\.179/);
-        assert.match(kosten, /€1\.449/);
+        assert.match(kosten, /€1\.095/);
+        assert.match(kosten, /€1\.195/);
+        assert.match(kosten, /tot 8% korting/);
+        assert.doesNotMatch(kosten, /€1\.149|€1\.179|€1\.449|vanaf €999/);
     });
 });
 
@@ -273,7 +278,8 @@ describe('vergelijkingstool berekening', () => {
         assert.equal(mv.naam, 'Matchvermogen');
         assert.equal(mv.website, 'https://matchvermogen.nl');
         assert.ok(mv.prijzen.length > 0);
-        assert.ok(mv.prijzen.every((prijs) => /matchvermogen\.nl\/arbeidsdeskundig-onderzoek-kosten\//.test(prijs.bronUrl)));
+        assert.ok(mv.prijzen.every((prijs) => /kosten-arbeidsdeskundig-onderzoek/.test(prijs.bronUrl)));
+        assert.ok(mv.prijzen.every((prijs) => prijs.bronTitel === 'Tarieven 2027 Matchvermogen, excl. btw'));
         assert.equal(bm.naam, 'Best Match Re-integratie');
         assert.equal(bm.website, 'https://bestmatchbv.nl');
         assert.equal(bm.prijzen.length, 0);

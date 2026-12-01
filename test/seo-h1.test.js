@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const { app } = require('../server');
 
 const ROUTES = [
-    { path: '/', h1: 'Arbeidsdeskundig onderzoek. Vanaf €999,-.' },
-    { path: '/aanmelden', h1: 'Meld je onderzoek aan: vanaf €999,-' },
-    { path: '/offerte-aanvragen', h1: 'Vraag je offerte aan: vanaf €999,-' },
+    { path: '/', h1: 'Arbeidsdeskundig onderzoek. Vanaf €1.095,-.' },
+    { path: '/aanmelden', h1: 'Meld je onderzoek aan: vanaf €1.095,-' },
+    { path: '/offerte-aanvragen', h1: 'Vraag je offerte aan: vanaf €1.095,-' },
     { path: '/kennisbank', h1: 'Alles over arbeidsdeskundig onderzoek' },
     { path: '/rekentool', h1: 'Eerder starten = eerder klaar' },
     { path: '/keuzehulp', h1: 'Waar wil je hulp bij?' },
@@ -21,7 +21,7 @@ const ROUTES = [
     },
     {
         path: '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
-        h1: 'Kosten arbeidsdeskundig onderzoek: tarieven en wat je krijgt (2026)',
+        h1: 'Kosten arbeidsdeskundig onderzoek: tarieven en wat je krijgt (2027)',
         article: true,
     },
     {
@@ -65,14 +65,17 @@ describe('SEO: exactly one h1 per route', () => {
             assert.equal((html.match(/<h1/g) || []).length, 1);
             assert.equal(h1Text(tags[0]), spec.h1);
             if (spec.path === '/kennisbank/kosten-arbeidsdeskundig-onderzoek') {
-                assert.match(html, /<title>Kosten arbeidsdeskundig onderzoek 2026 \| Arbeidsdeskundig\.com<\/title>/);
-                assert.match(html, /<meta name="description" content="Kosten arbeidsdeskundig onderzoek \(2026\): vanaf €999 bij vaste afspraken; standaard online €1\.149 \/ €1\.179 \/ €1\.449 afhankelijk van bedrijfsgrootte; fysiek \+€295; spoed \+€300 \(excl\. btw\)\.">/);
-                assert.doesNotMatch(html, /<title>[^<]*\(2027\)/);
-                assert.doesNotMatch(html, /<h1\b[^>]*>[^<]*\(2027\)/);
+                assert.match(html, /<title>Kosten arbeidsdeskundig onderzoek 2027 \| Arbeidsdeskundig\.com<\/title>/);
+                assert.match(html, /<meta name="description" content="Kosten arbeidsdeskundig onderzoek \(2027\): vanaf €1\.095\./);
+                assert.match(html, /€1\.195/);
+                assert.match(html, /tot 8% korting/);
+                assert.doesNotMatch(html, /vanaf €999/);
+                assert.doesNotMatch(html, /€1\.149|€1\.179|€1\.449/);
             }
             if (spec.article) {
                 assert.match(tags[0], /id="artikel-titel"/);
                 assert.doesNotMatch(tags[0], /Arbeidsdeskundig onderzoek\. Vanaf €999,-/);
+                assert.doesNotMatch(tags[0], /€1\.149/);
             }
             assert.match(html, /id="navToggle"/);
             assert.match(html, /id="cookie-banner"/);
@@ -91,6 +94,6 @@ describe('SEO: exactly one h1 per route', () => {
         assert.doesNotMatch(html, /id="form-step-1"/);
         assert.doesNotMatch(html, /<h1[^>]*>Eerder starten = eerder klaar<\/h1>/);
         assert.doesNotMatch(html, /<h1[^>]*>Waar wil je hulp bij\?<\/h1>/);
-        assert.doesNotMatch(html, /<h1[^>]*>Vraag je offerte aan: vanaf €999,-<\/h1>/);
+        assert.doesNotMatch(html, /<h1[^>]*>Vraag je offerte aan: vanaf €1\.095,-<\/h1>/);
     });
 });

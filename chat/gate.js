@@ -10,11 +10,11 @@
 const OWN_PHONES = new Set(['0850870307', '0650213593']);
 const OWN_EMAIL_RE = /@(arbeidsdeskundig\.com|matchvermogen\.nl|bestmatchbv\.nl)$/i;
 
-// Tarieven van de site (2027, excl. btw), zie /llms.txt en de offerte-PDF in server.js.
-// klein is het staffeltarief tot 5 medewerkers. De vanaf-prijs van €999 geldt
-// in sommige gevallen bij een vroegtijdig onderzoek en staat niet in deze staffel.
-// Geen 2027-tarieflijst voor toeslagen in de repo: fysiek en spoed blijven 295 en 300.
-const TARIFFS = { klein: 1149, midden: 1179, groot: 1449, fysiek: 295, spoed: 300 };
+// Tarieven 2027, excl. btw. Instapprijs en MKB klein zijn €1.095.
+// MKB groot, tussenpersoon of arbodienst is €1.195.
+// Tot 8% korting voor partners, pilot, bulk of een stichting met meer dan 50
+// medewerkers is geen vast bedrag en staat daarom niet in deze bedragen.
+const TARIFFS = { klein: 1095, groot: 1195, locatie: 225, spoed: 195 };
 
 function normalizePhone(raw) {
     const s = String(raw || '').trim();
@@ -61,12 +61,12 @@ function hasContact(state) {
 let knownCache = null;
 function knownAmounts() {
     if (knownCache) return knownCache;
-    const base = [TARIFFS.klein, TARIFFS.midden, TARIFFS.groot];
-    const set = new Set([...base, TARIFFS.fysiek, TARIFFS.spoed]);
+    const base = [TARIFFS.klein, TARIFFS.groot];
+    const set = new Set([...base, TARIFFS.locatie, TARIFFS.spoed]);
     for (const b of base) {
-        set.add(b + TARIFFS.fysiek);
+        set.add(b + TARIFFS.locatie);
         set.add(b + TARIFFS.spoed);
-        set.add(b + TARIFFS.fysiek + TARIFFS.spoed);
+        set.add(b + TARIFFS.locatie + TARIFFS.spoed);
         set.add(Math.round(b * 1.21)); // incl. btw
     }
     knownCache = set;

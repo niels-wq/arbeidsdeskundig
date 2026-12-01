@@ -153,67 +153,86 @@
      "prijs_tekst_tool": null,
      "prijzen": [
       {
-       "label": "Matchvermogen.nl: onderzoek WIA / Ziektewet (richtprijs)",
-       "bedrag": 999,
+       "label": "Arbeidsdeskundig onderzoek vanaf, MKB klein (minder dan 25 medewerkers), ook WIA, Ziektewet en Poortwachter",
+       "bedrag": 1095,
        "valuta": "EUR",
        "eenheid": "per onderzoek",
        "prijsbasis": "vast",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
-       "bron": "mv_ad_kosten",
+       "opmerking": "Instapprijs vanaf €1.095 excl. btw. Zelfde bedrag als MKB klein.",
+       "bron": "mv_tarieven_2027",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Matchvermogen.nl: onderzoek Wet verbetering poortwachter (richtprijs)",
-       "bedrag": 1000,
+       "label": "MKB groot, tussenpersoon of arbodienst, tot 8% korting bij vaste samenwerking, pilot of een stichting met meer dan 50 medewerkers",
+       "bedrag": 1195,
        "valuta": "EUR",
        "eenheid": "per onderzoek",
        "prijsbasis": "vast",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
-       "bron": "mv_ad_kosten",
+       "opmerking": "De korting is tot 8% en geen vast bedrag.",
+       "bron": "mv_tarieven_2027",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Matchvermogen.nl: her-arbeidsdeskundig onderzoek",
-       "bedrag": 500,
+       "label": "Toeslag onderzoek op locatie",
+       "bedrag": 225,
        "valuta": "EUR",
-       "eenheid": "per onderzoek",
-       "prijsbasis": "vast",
+       "eenheid": "per onderzoek (toeslag)",
+       "prijsbasis": "toeslag",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
-       "bron": "mv_ad_kosten",
+       "bron": "mv_tarieven_2027",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
        }
       },
       {
-       "label": "Matchvermogen.nl: bezwaar of herbeoordeling",
-       "bedrag": 1200,
+       "label": "Toeslag spoed of tolk",
+       "bedrag": 195,
        "valuta": "EUR",
-       "eenheid": "per dossier (vanaf)",
-       "prijsbasis": "vast",
+       "eenheid": "per onderzoek (toeslag)",
+       "prijsbasis": "toeslag",
        "btw": "excl. btw",
-       "tariefjaar": "2026",
+       "tariefjaar": "2027",
        "soort": "vast",
-       "bron": "mv_ad_kosten",
+       "bron": "mv_tarieven_2027",
        "verificatie": {
         "waarde_in_bron_aangetroffen": true,
         "bron_http": "200",
-        "geraadpleegd": "2026-11-28"
+        "geraadpleegd": "2026-12-01"
+       }
+      },
+      {
+       "label": "Bezwaar, herbeoordeling of beroep",
+       "bedrag": 1599,
+       "valuta": "EUR",
+       "eenheid": "per dossier",
+       "prijsbasis": "vast",
+       "btw": "excl. btw",
+       "tariefjaar": "2027",
+       "soort": "vast",
+       "opmerking": "Folder Tarieven 2027 Matchvermogen. Dit bedrag staat niet op de kostenpagina van het onderzoek.",
+       "bron": "mv_tarieven_2027",
+       "verificatie": {
+        "waarde_in_bron_aangetroffen": false,
+        "bron_http": "200",
+        "geraadpleegd": "2026-12-01"
        }
       }
      ],
@@ -227,7 +246,7 @@
       "mv_home",
       "mv_ad_kosten"
      ],
-     "opmerking": "Alleen tarieven die matchvermogen.nl zelf publiceert. De staffel van arbeidsdeskundig.com staat niet in deze rij. Best Match is een aparte aanbieder.",
+     "opmerking": "Tarieven 2027 Matchvermogen, excl. btw. Vanaf €1.095, MKB klein €1.095, MKB groot, tussenpersoon of arbodienst €1.195. Tot 8% korting bij vaste samenwerking, pilot of een stichting met meer dan 50 medewerkers. Best Match is een aparte aanbieder en blijft zonder prijs.",
      "geraadpleegd": "2026-11-28",
      "selectie_reden": null
     },
@@ -6198,7 +6217,7 @@
   },
   "ad_kosten": {
    "url": "https://www.arbeidsdeskundig.com/kennisbank/kosten-arbeidsdeskundig-onderzoek",
-   "titel": "arbeidsdeskundig.com: kosten arbeidsdeskundig onderzoek 2026",
+   "titel": "arbeidsdeskundig.com: kosten arbeidsdeskundig onderzoek 2027",
    "soort": "eigen site",
    "geraadpleegd": "2026-11-28",
    "http": "200",
@@ -6636,6 +6655,15 @@
    "http": "200",
    "inhoud_gecontroleerd": true,
    "opmerking": null
+  },
+  "mv_tarieven_2027": {
+   "url": "https://www.arbeidsdeskundig.com/kennisbank/kosten-arbeidsdeskundig-onderzoek",
+   "titel": "Tarieven 2027 Matchvermogen, excl. btw",
+   "soort": "eigen site",
+   "geraadpleegd": "2026-12-01",
+   "http": "200",
+   "inhoud_gecontroleerd": true,
+   "opmerking": "Folder Tarieven 2027 van Matchvermogen. Vervangt de oude richtprijzen op matchvermogen.nl voor arbeidsdeskundig onderzoek."
   },
   "mv_ad_kosten": {
    "url": "https://matchvermogen.nl/arbeidsdeskundig-onderzoek-kosten/",
@@ -7086,7 +7114,7 @@
  "twijfelpunten": [
   {
    "nr": 1,
-   "tekst": "Eigen wording 'vanaf €999': homepage arbeidsdeskundig.com zegt 'in sommige gevallen bij een vroegtijdig onderzoek', de kostenpagina zegt 'bij vaste afspraken'. Ook oudere MV-artikelen noemen €795 (AD) en €1.295 (spoor 2); nu geldt €999 en €1.895. Kies één formulering voordat de tool live gaat."
+   "tekst": "Besluit 1 december 2026: het eigen AD-tarief is vanaf €1.095 excl. btw. MKB klein (minder dan 25 medewerkers) €1.095. MKB groot, tussenpersoon of arbodienst €1.195. Partners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting, geen vast kortingsbedrag. Oudere formuleringen met een lagere vanaf-prijs zijn vervangen."
   },
   {
    "nr": 2,

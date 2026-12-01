@@ -100,7 +100,7 @@ describe('POST /api/offerte', () => {
             'of-naam': 'Piet Pietersen',
             'of-email': 'piet@bedrijf.nl',
             'of-telefoon': '0612345678',
-            grootte: 'midden',
+            grootte: 'mkb-groot',
             vorm: 'Online',
             bron: 'offerte-contact',
         }));
@@ -130,7 +130,7 @@ describe('POST /api/offerte', () => {
             email: 'lisa.duplo@bedrijf.nl',
             telefoon: '0687654321',
             vorm: 'Fysiek',
-            grootte: 'klein',
+            grootte: 'mkb-klein',
         };
         const first = await post('/api/offerte', stamped(payload));
         assert.equal(first.status, 200);
@@ -213,7 +213,7 @@ describe('POST /api/aanmelden', () => {
             dienst: 'Regulier onderzoek',
             wet: 'Wet Verbetering Poortwachter',
             vorm: 'Online',
-            grootte: 'midden',
+            grootte: 'mkb-groot',
         }));
         assert.equal(status, 200);
         assert.equal(json.ok, true);

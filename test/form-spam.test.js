@@ -35,7 +35,7 @@ function lead(n, extra) {
         naam: `Hilde Boer${n}`,
         email: `hilde.boer${n}@bedrijf.nl`,
         telefoon: `0687001${String(n).padStart(3, '0')}`,
-        grootte: 'midden',
+        grootte: 'mkb-groot',
         vorm: 'Online',
         form_ts: formSpam.issueFormToken(Date.now() - 5000),
     }, extra);
@@ -179,7 +179,7 @@ describe('spam wordt stil gedropt', () => {
                 dienst: 'Regulier onderzoek',
                 wet: 'Wet Verbetering Poortwachter',
                 vorm: 'Online',
-                grootte: 'midden',
+                grootte: 'mkb-groot',
             };
         }
         if (pathname === '/api/checklist') return { naam: baseLead.naam, email: baseLead.email };
@@ -188,7 +188,7 @@ describe('spam wordt stil gedropt', () => {
             naam: baseLead.naam,
             email: baseLead.email,
             telefoon: baseLead.telefoon,
-            grootte: 'midden',
+            grootte: 'mkb-groot',
             vorm: 'Online',
         };
     }

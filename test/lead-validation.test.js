@@ -77,14 +77,14 @@ describe('offerte lead', () => {
             'of-email': 'piet@bedrijf.nl',
             'of-telefoon': '06 12 34 56 78',
             'of-bedrijf': 'Voorbeeld BV',
-            grootte: 'midden',
+            grootte: 'mkb-groot',
             vorm: 'Online',
         });
         assert.equal(result.ok, true);
         assert.equal(result.lead.naam, 'Piet Pietersen');
         assert.equal(result.lead.email, 'piet@bedrijf.nl');
         assert.equal(result.lead.telefoon, '06 12 34 56 78');
-        assert.equal(result.lead.grootte, 'midden');
+        assert.equal(result.lead.grootte, 'mkb-groot');
         assert.equal(result.lead.vorm, 'Online');
     });
 });
@@ -97,7 +97,7 @@ describe('aanmelding lead', () => {
         dienst: 'Regulier onderzoek',
         wet: 'WGA',
         vorm: 'Fysiek',
-        grootte: 'klein',
+        grootte: 'mkb-klein',
     };
 
     it('rejects missing service type even with contact data', () => {

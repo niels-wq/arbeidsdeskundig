@@ -180,8 +180,7 @@ function eur(n) { return '€ ' + Number(n).toLocaleString('nl-NL'); }
 
 function tierFor(mw) {
     if (!mw) return '';
-    if (mw <= 5) return 'klein';
-    if (mw <= 100) return 'midden';
+    if (mw < 25) return 'klein';
     return 'groot';
 }
 
@@ -189,10 +188,12 @@ function priceReply(history, thanks = true) {
     const a = analyse(history);
     const mw = a.known.mw | 0;
     const t = TARIFFS;
-    let s = (thanks ? 'Dank je! ' : '') + 'Vanaf € 999 excl. btw, in sommige gevallen bij een vroegtijdig onderzoek. De staffel voor een online onderzoek is ' + eur(t.klein) + ' (tot 5 medewerkers of een kleine stichting), ' + eur(t.midden) + ' (tot 100 medewerkers) of ' + eur(t.groot) + ' (groot zakelijk), excl. btw.';
+    let s = (thanks ? 'Dank je! ' : '') + 'Vanaf € 1.095 excl. btw. MKB klein (minder dan 25 medewerkers): ' + eur(t.klein) + '. MKB groot, tussenpersoon of arbodienst: ' + eur(t.groot) + '. Vaste samenwerkingspartners, pilot, bulk of een stichting met meer dan 50 medewerkers: tot 8% korting.';
     const tier = tierFor(mw);
-    if (tier) s += ' Met ' + mw + ' medewerkers kom je uit op ' + eur(t[tier]) + ' excl. btw.';
-    s += ' Fysiek op locatie is ' + eur(t.fysiek) + ' extra, spoed ' + eur(t.spoed) + ' extra.';
+    if (tier === 'klein') s += ' Met ' + mw + ' medewerkers kom je uit op ' + eur(t.klein) + ' excl. btw.';
+    if (tier === 'groot') s += ' Met ' + mw + ' medewerkers geldt ' + eur(t.groot) + ' excl. btw, tenzij je vaste samenwerkingspartner bent, in een pilot of bulkafspraak zit, of een stichting met meer dan 50 medewerkers bent: dan geldt tot 8% korting.';
+    s += ' Onderzoek op locatie is ' + eur(t.locatie) + ' extra, spoed of tolk ' + eur(t.spoed) + ' extra.';
+    s += ' Combineer je het onderzoek met een spoor 2-traject, dan krijg je tot 10% op de spoor 2-trajectprijs, ofwel €200 à €400 per traject, afhankelijk van de trajectprijs. Dat kan van de prijs van het onderzoek af, zodat je soms ver onder de €1.000 uitkomt.';
     s += '\n\nWe nemen je casus altijd eerst even kort door voordat je de definitieve offerte krijgt. Plan hier een gesprek van 15 minuten: ' + CALENDLY + ' of bel ' + PHONE + '. Heb je intussen nog een vraag? Stel hem gerust.';
     return s;
 }

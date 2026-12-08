@@ -1564,6 +1564,7 @@ const LLMS_EXTRA_ROUTES = [
     ['eerstejaarsevaluatie-arbeidsdeskundige', 'Eerstejaarsevaluatie', 'wat je rond week 52 bespreekt en wanneer de arbeidsdeskundige erbij komt'],
     ['duurzaamheid-wga-iva-arbeidsdeskundige', 'Duurzaamheid per aandoening', 'hoe een arbeidsdeskundige een WGA op duurzaamheid toetst'],
     ['arbeidsdeskundig-onderzoek-laten-uitvoeren', 'Onderzoek laten uitvoeren', 'wie het aanvraagt, wie het uitvoert en hoe je een offerte vraagt'],
+    ['arbeidsdeskundig-onderzoek-uwv-of-werkgever', 'UWV of werkgever', 'wie het onderzoek aanvraagt, wie betaalt en wanneer UWV zelf onderzoekt'],
 ];
 
 // Alleen doelgroepen die personaData (en dus de sitemap) ook echt kent.

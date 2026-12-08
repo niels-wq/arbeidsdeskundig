@@ -80,7 +80,7 @@ describe('conversie quick win: kosten', () => {
         assert.match(body, /tarief 2027: vanaf €1\.095/);
         assert.match(body, /<h2>Tarief arbeidsdeskundig onderzoek 2027 \(excl\. btw\)<\/h2>/);
         assert.doesNotMatch(body, /vanaf €999|€1\.149|€1\.179|€1\.449/);
-        assert.match(html, /Laatst bijgewerkt: 1 december 2026/);
+        assert.match(html, /Laatst bijgewerkt: 8 december 2026/);
         assert.match(html, /function zichtbareWijzigingsdatum/);
         assert.match(html, /Laatst bijgewerkt: \$\{zichtbareWijzigingsdatum\(slug, artikelDatum\(slug, 'dateModified'\)\)\}/);
         assert.match(html, /"datePublished":"2026-09-17"/);

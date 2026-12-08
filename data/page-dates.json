@@ -304,7 +304,7 @@
     },
     "kosten-arbeidsdeskundig-onderzoek": {
       "datePublished": "2026-09-17",
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-08"
     },
     "arbeidsdeskundig-onderzoek-na-1-jaar-ziekte": {
       "datePublished": "2026-09-17",
@@ -332,7 +332,7 @@
     },
     "arbeidsdeskundig-onderzoek-gids": {
       "datePublished": "2026-09-18",
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-08"
     },
     "belastbaarheid-verouderd-nieuwe-fml-izp": {
       "datePublished": "2026-09-18",
@@ -388,7 +388,11 @@
     },
     "arbeidsdeskundig-onderzoek-laten-uitvoeren": {
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-08"
+    },
+    "arbeidsdeskundig-onderzoek-uwv-of-werkgever": {
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08"
     }
   },
   "pages": {
@@ -414,7 +418,7 @@
       "dateModified": "2026-12-01"
     },
     "/kennisbank": {
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-08"
     },
     "/arbeidsdeskundige-met-tolk": {
       "dateModified": "2026-10-22"

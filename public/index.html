@@ -438,6 +438,12 @@
 
   .price-hook{display:inline-flex; align-items:baseline; gap:6px; background:var(--white); border:1.5px solid var(--amber); border-radius:2px; padding:8px 14px;}
   .price-hook .num{font-size:1.3rem; font-weight:700; color:var(--ink);}
+  @media(max-width:639px){
+    /* De toelichting staat in dezelfde flexrij als de prijs. Zonder wrap is dat blok
+       ongeveer 458 px breed en schuift de rekentool opzij. */
+    #calc-investering.price-hook{display:flex; flex-wrap:wrap; width:100%; max-width:100%; box-sizing:border-box;}
+    #calc-investering.price-hook > p{flex:1 1 100%; min-width:0; max-width:100%;}
+  }
 
   /* Adviestool: keuzekaarten met hover-lift en icoon-badge */
   .advies-choice-card{text-align:left; cursor:pointer; padding:28px; background:var(--white); border:1px solid #DFE2DB; border-radius:2px; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; display:flex; flex-direction:column;}

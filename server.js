@@ -1565,6 +1565,7 @@ const LLMS_EXTRA_ROUTES = [
     ['duurzaamheid-wga-iva-arbeidsdeskundige', 'Duurzaamheid per aandoening', 'hoe een arbeidsdeskundige een WGA op duurzaamheid toetst'],
     ['arbeidsdeskundig-onderzoek-laten-uitvoeren', 'Onderzoek laten uitvoeren', 'wie het aanvraagt, wie het uitvoert en hoe je een offerte vraagt'],
     ['arbeidsdeskundig-onderzoek-uwv-of-werkgever', 'UWV of werkgever', 'wie het onderzoek aanvraagt, wie betaalt en wanneer UWV zelf onderzoekt'],
+    ['arbeidsdeskundig-onderzoek-burn-out-depressie-ptss', 'Onderzoek bij psychische klachten', 'hoe het onderzoek verloopt bij burn-out, depressie of PTSS'],
 ];
 
 // Alleen doelgroepen die personaData (en dus de sitemap) ook echt kent.

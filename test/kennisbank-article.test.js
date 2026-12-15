@@ -2665,3 +2665,146 @@ describe('kennisbank article: UWV of werkgever', () => {
     });
 });
 
+const PSYCH_SLUG = 'arbeidsdeskundig-onderzoek-burn-out-depressie-ptss';
+const PSYCH_PATH = '/kennisbank/' + PSYCH_SLUG;
+const PSYCH_TITLE = 'Onderzoek bij burn-out en PTSS | Arbeidsdeskundig.com';
+const PSYCH_H1 = 'Arbeidsdeskundig onderzoek bij burn-out, depressie of PTSS';
+const PSYCH_META = 'Arbeidsdeskundig onderzoek bij burn-out, depressie of PTSS: verloop, FML of IZP met psychische beperkingen, en wat je van het gesprek kunt verwachten.';
+
+describe('kennisbank article: onderzoek bij burn-out, depressie of PTSS', () => {
+    it('beschrijft het onderzoek bij psychische belastbaarheid en koppelt de bestaande routes', async () => {
+        const res = await fetch(base + PSYCH_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, PSYCH_TITLE);
+        assert.ok(title.length >= 50 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, PSYCH_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + PSYCH_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], PSYCH_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 1900 && words.length <= 2400, 'woorden ' + words.length);
+        const lead = words.slice(0, 90).join(' ');
+        assert.match(lead, /psychische belastbaarheid/);
+        assert.match(lead, /geen diagnose/);
+        assert.match(lead, /FML of het IZP/);
+        assert.match(lead, /werk elders/);
+        assert.match(article, /<h2>Hoe verloopt het onderzoek\?<\/h2>/);
+        assert.match(article, /<h2>Wat de arbeidsdeskundige leest in de FML of het IZP<\/h2>/);
+        assert.match(article, /<h2>Wat je in het gesprek kunt verwachten<\/h2>/);
+        assert.match(article, /<h2>Wat de uitkomst betekent voor spoor 1 en spoor 2<\/h2>/);
+        assert.match(article, /<caption>Welke rubrieken bij psychische belastbaarheid vaak de doorslag geven<\/caption>/);
+        assert.match(article, /geen checklist of afvinklijst/);
+        assert.match(article, /verbetert het de communicatie tussen werkgever en werknemer/);
+        assert.match(article, /dossier dat is vastgelopen/);
+        assert.match(article, /Er zit vaak meer achter iemand/);
+        assert.match(article, /niet alleen de mensen die makkelijk in de omgang zijn/);
+        assert.match(article, /vanaf €1\.095/);
+        assert.doesNotMatch(article, /€1\.195/);
+        assert.doesNotMatch(article, /\+€225/);
+        assert.doesNotMatch(article, /\+€195/);
+        assert.match(article, /artikel 7:658a/i);
+        assert.match(article, /BWBR0005290/);
+        assert.match(article, /BWBR0019057/);
+        assert.match(article, /maart 2024/);
+        assert.match(article, /104 weken/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/aanmelden',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+            '/kennisbank/burn-out-re-integratie',
+            '/kennisbank/psychische-klachten-werkhervatting',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/online-fysiek',
+            '/keuzehulp',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /loonsanctie voorkomen/i);
+        assert.doesNotMatch(article, /eerstejaarsevaluatie/i);
+        assert.doesNotMatch(article, /WIA-herbeoordeling werkgever/i);
+        assert.doesNotMatch(article, /loonkostensubsidie berekenen/i);
+        assert.doesNotMatch(article, /goedkoop/i);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak|Arbeidskenners|Capability/i);
+        assert.doesNotMatch(article, /href="tel:/);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.doesNotMatch(article, /vier fases van burn-outherstel/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, PSYCH_H1);
+        assert.equal(articles[0].datePublished, '2026-12-15');
+        assert.equal(articles[0].dateModified, '2026-12-15');
+        assert.equal(articles[0].author.name, 'Niels Alderding');
+        assert.equal(articles[0].publisher.name, 'arbeidsdeskundig.com');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + PSYCH_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 6);
+        const names = faqs[0].mainEntity.map((q) => q.name);
+        assert.ok(names.includes('Wat is een arbeidsdeskundig onderzoek bij burn-out, depressie of PTSS?'));
+        assert.ok(names.includes('Betekent de uitkomst meteen spoor 2?'));
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-onderzoek-burn-out-depressie-ptss\.png"/);
+        assert.match(html, /name="twitter:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-onderzoek-burn-out-depressie-ptss\.png"/);
+        assert.match(html, /id="artikel-featured"[^>]*alt="Kennisbank: Arbeidsdeskundig onderzoek bij burn-out, depressie of PTSS"/);
+        const img = await fetch(base + '/assets/og/' + PSYCH_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + PSYCH_PATH + '</loc><lastmod>2026-12-15</lastmod>'));
+        assert.equal((xml.match(new RegExp(PSYCH_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Onderzoek bij psychische klachten\\]\\(https://www\\.arbeidsdeskundig\\.com' + PSYCH_PATH + '\\): hoe het onderzoek verloopt'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(PSYCH_SLUG));
+
+        const gids = await (await fetch(base + '/kennisbank/arbeidsdeskundig-onderzoek-gids', GOOGLEBOT)).text();
+        assert.match(gids, /aria-label="Inhoudsopgave"[\s\S]*href="\/kennisbank\/arbeidsdeskundig-onderzoek-burn-out-depressie-ptss"/);
+        for (const related of [
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/burn-out-re-integratie',
+            '/kennisbank/psychische-klachten-werkhervatting',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + PSYCH_PATH + '"'), related);
+        }
+    });
+});
+

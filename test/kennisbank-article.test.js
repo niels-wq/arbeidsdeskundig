@@ -2945,3 +2945,136 @@ describe('kennisbank article: onderzoek zonder FML', () => {
     });
 });
 
+const SPOOR2_TERMIJN_SLUG = 'weken-tussen-advies-en-spoor-2';
+const SPOOR2_TERMIJN_PATH = '/kennisbank/' + SPOOR2_TERMIJN_SLUG;
+const SPOOR2_TERMIJN_TITLE = 'Weken tussen advies en spoor 2 | Arbeidsdeskundig.com';
+const SPOOR2_TERMIJN_H1 = 'Hoeveel weken mag er zitten tussen het arbeidsdeskundig advies en de start van spoor 2?';
+const SPOOR2_TERMIJN_META = 'Na een arbeidsdeskundig advies laat je spoor 2 niet liggen. Lees het tempo, de termijn van zes weken en wat een rechtbank woog. Stel een vraag.';
+
+describe('kennisbank article: weken tussen advies en spoor 2', () => {
+    it('opent met het tempo na het advies en koppelt de bestaande spoor-2-routes', async () => {
+        const res = await fetch(base + SPOOR2_TERMIJN_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, SPOOR2_TERMIJN_TITLE);
+        assert.ok(title.length >= 50 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+        assert.ok(title.endsWith(' | Arbeidsdeskundig.com'));
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, SPOOR2_TERMIJN_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + SPOOR2_TERMIJN_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], SPOOR2_TERMIJN_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 2200 && words.length <= 3200, 'woorden ' + words.length);
+        const lead = words.slice(0, 90).join(' ');
+        assert.match(lead, /arbeidsdeskundig advies om spoor 2 te starten/);
+        assert.match(lead, /Werkwijzer Poortwachter/);
+        assert.match(lead, /6 weken na de eerstejaarsevaluatie/);
+        assert.match(article, /<h2>Hoeveel weken mag er zitten tussen het advies en de start\?<\/h2>/);
+        assert.match(article, /<h2>Wat zegt de Werkwijzer Poortwachter over het tempo\?<\/h2>/);
+        assert.match(article, /<caption>Van ontvangst van het arbeidsdeskundig rapport tot de start van spoor 2<\/caption>/);
+        assert.match(article, /<h2>Wat oordeelde een rechtbank over elf weken vertraging\?<\/h2>/);
+        assert.match(article, /Een rechtbank oordeelde/);
+        assert.match(article, /ECLI:NL:RBGEL:2026:6466/);
+        assert.match(article, /ruim elf weken/);
+        assert.match(article, /52 weken/);
+        assert.match(article, /geen algemene wet/);
+        assert.match(article, /vanaf €1\.095/);
+        assert.doesNotMatch(article, /€1\.195/);
+        assert.match(article, /artikel 7:658a/i);
+        assert.match(article, /BWBR0005290/);
+        assert.match(article, /BWBR0019057/);
+        assert.match(article, /BWBR0013063/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/kennisbank/eerstejaarsevaluatie-arbeidsdeskundige',
+            '/kennisbank/spoor-2-zonder-spoor-1-afgerond',
+            '/kennisbank/loonsanctie-voorkomen-dossierfouten',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.match(article, /Twijfelt u over de timing van uw spoor 2-start/);
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak|Arbeidskenners|Capability/i);
+        assert.doesNotMatch(article, /href="tel:/);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, SPOOR2_TERMIJN_H1);
+        assert.equal(articles[0].datePublished, '2026-12-22');
+        assert.equal(articles[0].dateModified, '2026-12-22');
+        assert.equal(articles[0].author.name, 'Niels Alderding');
+        assert.equal(articles[0].publisher.name, 'arbeidsdeskundig.com');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + SPOOR2_TERMIJN_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 6);
+        const names = faqs[0].mainEntity.map((q) => q.name);
+        assert.ok(names.includes('Hoeveel weken mag er zitten tussen het arbeidsdeskundig advies en de start van spoor 2?'));
+        assert.ok(names.includes('Telt een aanmelding al als start van spoor 2?'));
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/weken-tussen-advies-en-spoor-2\.png"/);
+        assert.match(html, /name="twitter:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/weken-tussen-advies-en-spoor-2\.png"/);
+        assert.match(html, /id="artikel-featured"[^>]*alt="Kennisbank: Hoeveel weken mag er zitten tussen het arbeidsdeskundig advies en de start van spoor 2\?"/);
+        const img = await fetch(base + '/assets/og/' + SPOOR2_TERMIJN_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + SPOOR2_TERMIJN_PATH + '</loc><lastmod>2026-12-22</lastmod>'));
+        assert.equal((xml.match(new RegExp(SPOOR2_TERMIJN_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Spoor 2 na het advies\\]\\(https://www\\.arbeidsdeskundig\\.com' + SPOOR2_TERMIJN_PATH + '\\): hoe snel spoor 2 start na het arbeidsdeskundig advies'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(SPOOR2_TERMIJN_SLUG));
+
+        const gids = await (await fetch(base + '/kennisbank/arbeidsdeskundig-onderzoek-gids', GOOGLEBOT)).text();
+        assert.match(gids, /aria-label="Inhoudsopgave"[\s\S]*href="\/kennisbank\/weken-tussen-advies-en-spoor-2"/);
+        for (const related of [
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/eerstejaarsevaluatie-arbeidsdeskundige',
+            '/kennisbank/spoor-2-zonder-spoor-1-afgerond',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + SPOOR2_TERMIJN_PATH + '"'), related);
+        }
+    });
+});
+
+

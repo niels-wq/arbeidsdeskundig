@@ -1567,6 +1567,7 @@ const LLMS_EXTRA_ROUTES = [
     ['arbeidsdeskundig-onderzoek-uwv-of-werkgever', 'UWV of werkgever', 'wie het onderzoek aanvraagt, wie betaalt en wanneer UWV zelf onderzoekt'],
     ['arbeidsdeskundig-onderzoek-burn-out-depressie-ptss', 'Onderzoek bij psychische klachten', 'hoe het onderzoek verloopt bij burn-out, depressie of PTSS'],
     ['arbeidsdeskundig-onderzoek-zonder-fml', 'Onderzoek zonder FML', 'wanneer een arbeidsdeskundig onderzoek wel of nog niet kan starten zonder FML, bij GBM of bij marginale mogelijkheden'],
+    ['weken-tussen-advies-en-spoor-2', 'Spoor 2 na het advies', 'hoe snel spoor 2 start na het arbeidsdeskundig advies'],
 ];
 
 // Alleen doelgroepen die personaData (en dus de sitemap) ook echt kent.

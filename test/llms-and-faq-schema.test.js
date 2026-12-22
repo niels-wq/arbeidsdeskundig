@@ -109,9 +109,9 @@ describe('llms.txt', () => {
         assert.doesNotMatch(txt, /casus-60plus/);
         assert.doesNotMatch(txt, /### Basiskennis/);
         assert.doesNotMatch(txt, /Kennisbank, per onderwerp/);
-        // Headroom above the previous 13600 cap: one extra route on het
-        // onderzoek bij burn-out, depressie of PTSS. Still far below a dump of every artikel.
-        assert.ok(txt.length < 13900, `llms.txt should stay curated, got ${txt.length} chars`);
+        // Headroom above the previous 13900 cap: one extra route on
+        // arbeidsdeskundig onderzoek zonder FML. Still far below a dump of every artikel.
+        assert.ok(txt.length < 14200, `llms.txt should stay curated, got ${txt.length} chars`);
         const kennisbankLinks = txt.match(/\/kennisbank\/[a-z0-9-]+/g) || [];
         assert.ok(kennisbankLinks.length < 40, `too many kennisbank links: ${kennisbankLinks.length}`);
     });

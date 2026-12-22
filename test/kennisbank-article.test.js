@@ -2808,3 +2808,140 @@ describe('kennisbank article: onderzoek bij burn-out, depressie of PTSS', () => 
     });
 });
 
+const ZONDER_FML_SLUG = 'arbeidsdeskundig-onderzoek-zonder-fml';
+const ZONDER_FML_PATH = '/kennisbank/' + ZONDER_FML_SLUG;
+const ZONDER_FML_TITLE = 'Arbeidsdeskundig onderzoek zonder FML | Arbeidsdeskundig.com';
+const ZONDER_FML_H1 = 'Arbeidsdeskundig onderzoek zonder FML: wanneer kan het wel of nog niet starten?';
+const ZONDER_FML_META = 'Zonder FML of IZP, bij geen benutbare mogelijkheden of marginale mogelijkheden: wanneer een arbeidsdeskundig onderzoek wel of nog niet kan starten.';
+
+describe('kennisbank article: onderzoek zonder FML', () => {
+    it('opent met de startvraag en koppelt de bestaande FML- en GBM-routes', async () => {
+        const res = await fetch(base + ZONDER_FML_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, ZONDER_FML_TITLE);
+        assert.ok(title.length >= 50 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, ZONDER_FML_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + ZONDER_FML_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], ZONDER_FML_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 2400 && words.length <= 3200, 'woorden ' + words.length);
+        const lead = words.slice(0, 90).join(' ');
+        assert.match(lead, /actueel belastbaarheidsprofiel/);
+        assert.match(lead, /FML of IZP/);
+        assert.match(lead, /geen benutbare mogelijkheden/);
+        assert.match(lead, /marginale mogelijkheden/);
+        assert.match(article, /<h2>Beslisoverzicht: kan het onderzoek starten\?<\/h2>/);
+        assert.match(article, /<caption>Kan het arbeidsdeskundig onderzoek starten, en wat is de vervolgstap\?<\/caption>/);
+        assert.match(article, /<h2>FML, IZP en AML: welk document is het startpunt\?<\/h2>/);
+        assert.match(article, /<h3>De vier situaties uit het Schattingsbesluit<\/h3>/);
+        assert.match(article, /geen checklist of afvinklijst/);
+        assert.match(article, /verbetert het de communicatie tussen werkgever en werknemer/);
+        assert.match(article, /dossier dat is vastgelopen/);
+        assert.match(article, /Er zit vaak veel meer achter iemands situatie/);
+        assert.match(article, /zorgvuldige begeleiding/);
+        assert.match(article, /vanaf €1\.095/);
+        assert.match(article, /artikel 7:658a/i);
+        assert.match(article, /BWBR0005290/);
+        assert.match(article, /BWBR0011478/);
+        assert.match(article, /BWBR0013063/);
+        assert.match(article, /Werkwijzer Poortwachter/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/aanmelden',
+            '/kennisbank/belastbaarheid-verouderd-nieuwe-fml-izp',
+            '/kennisbank/benutbare-marginale-mogelijkheden',
+            '/kennisbank/fml-uitleg',
+            '/kennisbank/fml-izp-hr-beslissen-actualiseren',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /loonsanctie voorkomen/i);
+        assert.doesNotMatch(article, /eerstejaarsevaluatie/i);
+        assert.doesNotMatch(article, /WIA-herbeoordeling werkgever/i);
+        assert.doesNotMatch(article, /loonkostensubsidie berekenen/i);
+        assert.doesNotMatch(article, /goedkoop/i);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak|Arbeidskenners|Capability/i);
+        assert.doesNotMatch(article, /href="tel:/);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, ZONDER_FML_H1);
+        assert.equal(articles[0].datePublished, '2026-12-22');
+        assert.equal(articles[0].dateModified, '2026-12-22');
+        assert.equal(articles[0].author.name, 'Niels Alderding');
+        assert.equal(articles[0].publisher.name, 'arbeidsdeskundig.com');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + ZONDER_FML_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 6);
+        const names = faqs[0].mainEntity.map((q) => q.name);
+        assert.ok(names.includes('Kan een arbeidsdeskundig onderzoek starten zonder FML?'));
+        assert.ok(names.includes('Wat is het verschil tussen FML, IZP en AML?'));
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-onderzoek-zonder-fml\.png"/);
+        assert.match(html, /name="twitter:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-onderzoek-zonder-fml\.png"/);
+        assert.match(html, /id="artikel-featured"[^>]*alt="Kennisbank: Arbeidsdeskundig onderzoek zonder FML: wanneer kan het wel of nog niet starten\?"/);
+        const img = await fetch(base + '/assets/og/' + ZONDER_FML_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + ZONDER_FML_PATH + '</loc><lastmod>2026-12-22</lastmod>'));
+        assert.equal((xml.match(new RegExp(ZONDER_FML_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Onderzoek zonder FML\\]\\(https://www\\.arbeidsdeskundig\\.com' + ZONDER_FML_PATH + '\\): wanneer een arbeidsdeskundig onderzoek wel of nog niet kan starten'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(ZONDER_FML_SLUG));
+
+        const gids = await (await fetch(base + '/kennisbank/arbeidsdeskundig-onderzoek-gids', GOOGLEBOT)).text();
+        assert.match(gids, /aria-label="Inhoudsopgave"[\s\S]*href="\/kennisbank\/arbeidsdeskundig-onderzoek-zonder-fml"/);
+        for (const related of [
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/belastbaarheid-verouderd-nieuwe-fml-izp',
+            '/kennisbank/benutbare-marginale-mogelijkheden',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + ZONDER_FML_PATH + '"'), related);
+        }
+    });
+});
+

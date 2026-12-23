@@ -143,8 +143,20 @@ function createChat({ getKnowledge, deliverLead, escapeHtml, fieldsToHtml, fetch
         try {
             return await deliverLead({
                 kind: 'chat',
-                lead: { naam: 'Chatbezoeker', email: state.email, telefoon: state.telefoon, dienst: 'Arbeidsdeskundig onderzoek (chat)' },
-                rawFields: {},
+                lead: {
+                    naam: 'Chatbezoeker',
+                    email: state.email,
+                    telefoon: state.telefoon,
+                    dienst: 'Arbeidsdeskundig onderzoek (chat)',
+                    pagina: pagePath || '',
+                },
+                rawFields: {
+                    pagina: pagePath || '',
+                    soort: k.soort ? flow.LABELS[k.soort] : '',
+                    verzuimweek: k.weken ? String(k.weken) : (k.spoed ? 'spoed' : ''),
+                    medewerkers: k.mw ? String(k.mw) : '',
+                    berichten: history.filter((m) => m.role === 'user').map((m) => m.content).join(' | ').slice(0, 1500),
+                },
                 notifySubject: 'Nieuwe chatlead arbeidsdeskundig.com: ' + contactLabel,
                 notifyHtml: '<h2>Nieuwe chatlead via arbeidsdeskundig.com</h2><table>' + fieldsToHtml(fields) + '</table>',
                 replyTo: state.email || undefined,

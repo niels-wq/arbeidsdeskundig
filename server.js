@@ -24,6 +24,7 @@ const formSpam = require('./form-spam');
 const { createChat } = require('./chat');
 const advies = require('./ad-advies');
 const vgl = require('./vergelijkingstool');
+const airtable = require('./airtable');
 
 const app = express();
 
@@ -1690,15 +1691,21 @@ app.get('/.well-known/llms.txt', sendLlmsTxt);
 
 // Health check (handig voor Railway se deploy-status)
 // ---------------------------------------------------------------------------
-// E-mail via Resend. Lead- en contractgegevens gaan alleen per mail naar
+// E-mail via Resend. Lead- en contractgegevens gaan per mail naar
 // info@matchvermogen.nl (plus een bevestiging naar de aanvrager als die een
-// e-mailadres gaf). Niets daarvan wordt op schijf of in logs bewaard.
+// e-mailadres gaf). Daarna volgt een directe Airtable-sync. Niets daarvan
+// wordt op schijf of in logs bewaard.
 //
 // Env vars:
 //   RESEND_API_KEY     - API key uit resend.com
 //   RESEND_FROM_EMAIL   - bijv. "arbeidsdeskundig.com <noreply@arbeidsdeskundig.com>"
 //                          (het afzenderdomein moet geverifieerd zijn bij Resend)
+//   AIRTABLE_API_TOKEN  - PAT met data.records:write op base apppQqSDwByqtKDeS
+//   AIRTABLE_BASE_ID    - default apppQqSDwByqtKDeS
+//   AIRTABLE_AANMELDINGEN_TABLE_ID - default tblGjeB2bX1evb81B
+//   AIRTABLE_LEADS_TABLE_ID - tabel voor de overige leadstromen
 // Zonder RESEND_API_KEY wordt er niets verstuurd en faalt de inzending.
+// Zonder Airtable-token of leads-tabel blijft de mail gewoon werken.
 // ---------------------------------------------------------------------------
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'arbeidsdeskundig.com <noreply@arbeidsdeskundig.com>';
@@ -1855,6 +1862,11 @@ async function deliverSalesLead({ kind, lead, rawFields, notifySubject, notifyHt
         if (!mailWasDelivered(visitorResult)) {
             console.error(`[${kind}] bevestiging aan aanvrager is niet afgeleverd`);
         }
+    }
+    try {
+        await airtable.syncDeliveredLead({ kind, lead, rawFields });
+    } catch (err) {
+        console.error('[airtable] sync mislukt');
     }
     return { ok: true };
 }

@@ -16,6 +16,7 @@ console.log = (...args) => { captured.push(args.map(String).join(' ')); origLog(
 delete process.env.CHAT_WIDGET_ENABLED;
 delete process.env.XAI_API_KEY;
 const { app } = require('../server');
+const { getCapturedMails, resetCapturedMails } = require('./mail-capture');
 const gate = require('../chat/gate');
 const flow = require('../chat/flow');
 
@@ -49,6 +50,7 @@ afterEach(() => {
     delete process.env.CHAT_WIDGET_ENABLED;
     delete process.env.XAI_API_KEY;
     delete process.env.XAI_API_BASE;
+    resetCapturedMails();
 });
 
 let sid = 0;
@@ -129,9 +131,10 @@ describe('prijsregel en gesprek zonder API-sleutel (gescript)', () => {
         assert.match(json.reply, /tot 8% korting/);
         assert.match(json.reply, /afhankelijk van de trajectprijs/);
         assert.doesNotMatch(json.reply, /999|1\.149|1\.179|1\.449/);
-        const mails = captured.slice(before).filter((l) => l.includes('[Resend niet geconfigureerd]'));
+        const mails = getCapturedMails();
         assert.equal(mails.length, 1);
-        assert.match(mails[0], /chatlead/i);
+        assert.equal(mails[0].to, 'info@matchvermogen.nl');
+        assert.match(mails[0].subject, /chatlead/i);
     });
 
     it('telt het eigen telefoonnummer of eigen domein niet als contact', async () => {

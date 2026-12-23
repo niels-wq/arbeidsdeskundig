@@ -4,6 +4,7 @@ const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { issueFormToken, resetForTests: resetSpam } = require('../form-spam');
+const { mailLines, resetCapturedMails } = require('./mail-capture');
 
 const SLEUTEL = 'test-key-not-real-ad-advies';
 process.env.XAI_API_KEY = SLEUTEL;
@@ -27,7 +28,7 @@ let mockHits = 0;
 let authKlopt = false;
 
 function emailLogs() {
-    return captured.filter((line) => line.includes('[Resend niet geconfigureerd]'));
+    return mailLines();
 }
 
 function stamped(body) {
@@ -107,6 +108,7 @@ after(async () => {
 beforeEach(() => {
     resetSpam();
     advies.resetForTests();
+    resetCapturedMails();
     mockHits = 0;
     authKlopt = false;
 });

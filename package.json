@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js",
+    "test": "NODE_ENV=test node --test test/*.test.js",
     "generate:og": "node scripts/generate-og.js"
   },
   "engines": {

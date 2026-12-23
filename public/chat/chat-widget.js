@@ -44,7 +44,19 @@
   var state = null;
   try { state = JSON.parse(sessionStorage.getItem(SS) || 'null'); } catch (e) {}
   if (!state || !state.session) { state = { session: rid(), msgs: [], count: 0, lead: false, leadOpen: false, teaser: 0, genLead: false }; }
-  function save() { state.msgs = state.msgs.slice(-40); try { sessionStorage.setItem(SS, JSON.stringify(state)); } catch (e) {} }
+  else { state.msgs = []; }
+  function save() {
+    try {
+      sessionStorage.setItem(SS, JSON.stringify({
+        session: state.session,
+        count: state.count || 0,
+        lead: !!state.lead,
+        leadOpen: !!state.leadOpen,
+        teaser: state.teaser || 0,
+        genLead: !!state.genLead
+      }));
+    } catch (e) {}
+  }
 
   /* ---------- contactknop ---------- */
   var fab = el('div', 'adc-fab'); fab.id = 'adc-fab';

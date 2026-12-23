@@ -8272,7 +8272,6 @@ whk: `
       grootte: offerteData.grootte || '',
     };
     if(!document.getElementById('view-aanmelden')){
-      try { sessionStorage.setItem('offerteNaarAanmelden', JSON.stringify(payload)); } catch(e){}
       window.location.assign('/aanmelden');
       return;
     }
@@ -8280,12 +8279,7 @@ whk: `
     setView('aanmelden');
   }
   function applyOfferteHandoff(){
-    if(!document.getElementById('view-aanmelden')) return;
-    let raw = '';
-    try { raw = sessionStorage.getItem('offerteNaarAanmelden') || ''; } catch(e){ return; }
-    if(!raw) return;
-    try { sessionStorage.removeItem('offerteNaarAanmelden'); } catch(e){}
-    try { pasAanmeldGegevensToe(JSON.parse(raw)); } catch(e){}
+    return;
   }
   /* ================= Belopties op bevestigingspagina ================= */
   const bevBelWrap = document.getElementById('bev-belopties');
@@ -8320,7 +8314,7 @@ whk: `
     return '€ ' + bedrag.toLocaleString('nl-NL', { minimumFractionDigits:2, maximumFractionDigits:2 });
   }
 
-  function genereerOffertePdf(){
+  async function genereerOffertePdf(){
     const payload = collectOfferteLead('offerte-pdf');
     const errors = leadClientErrors({ naam: payload.naam, email: payload.email, telefoon: payload.telefoon, requireEmail: true, requirePhone: true });
     if(errors.length){
@@ -8329,10 +8323,19 @@ whk: `
       return;
     }
     showFormError('of-error', []);
+    const btn = document.getElementById('btn-of-direct');
+    if(btn) btn.disabled = true;
+    try {
+      await submitToBackend('/api/offerte', payload);
+    } catch(err){
+      revealOfferteFieldErrors();
+      const extra = Array.isArray(err.details) && err.details.length ? err.details : [err.message || 'Versturen is niet gelukt. Probeer het opnieuw.'];
+      showFormError('of-error', extra);
+      if(btn) btn.disabled = false;
+      checkOfferteForm();
+      return;
+    }
 
-    // Alles hieronder gebeurt volledig in de browser: geen serveraanroep nodig
-    // om de offerte zelf te tonen, dus dit werkt altijd, ongeacht eventuele
-    // server-/infrastructuurproblemen.
     const basis = OFFERTE_PRICE_TIERS[payload.grootte] || OFFERTE_PRICE_TIERS['mkb-klein'];
     const toeslag = payload.vorm === 'Fysiek' ? LOC_TOESLAG : 0;
     const totaal = basis + toeslag;
@@ -8374,12 +8377,6 @@ whk: `
     if(twijfel) twijfel.classList.add('hidden');
     document.getElementById('offerte-pdf-result').classList.remove('hidden');
     trackEvent('lead_offerte_pdf_gegenereerd');
-
-    // Notificatie naar ons is een bonus, geen vereiste: dit gebeurt altijd op de
-    // achtergrond en mag de weergave van de offerte zelf nooit blokkeren of
-    // laten mislukken, ook niet als deze aanroep om wat voor reden dan ook faalt.
-    // Incomplete/placeholder data wordt server-side geweigerd (geen "onbekend"-mail).
-    submitToBackend('/api/offerte', payload).catch(() => {});
   }
 
   function printOfferte(){

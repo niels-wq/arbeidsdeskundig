@@ -3,13 +3,7 @@
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { issueFormToken, resetForTests } = require('../form-spam');
-
-const captured = [];
-const origLog = console.log;
-console.log = (...args) => {
-    captured.push(args.map(String).join(' '));
-    origLog(...args);
-};
+const { mailLines, resetCapturedMails } = require('./mail-capture');
 
 const { app } = require('../server');
 
@@ -17,7 +11,7 @@ let server;
 let base;
 
 function emailLogs() {
-    return captured.filter((line) => line.includes('[Resend niet geconfigureerd]'));
+    return mailLines();
 }
 
 function stamped(body) {
@@ -35,7 +29,10 @@ async function post(path, body) {
     return { status: res.status, json };
 }
 
-beforeEach(() => resetForTests());
+beforeEach(() => {
+    resetForTests();
+    resetCapturedMails();
+});
 
 before(async () => {
     await new Promise((resolve) => {
@@ -46,7 +43,6 @@ before(async () => {
 });
 
 after(async () => {
-    console.log = origLog;
     await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
 });
 

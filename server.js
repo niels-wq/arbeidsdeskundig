@@ -10,6 +10,7 @@ const compression = require('compression');
 const helmet = require('helmet');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const {
     isTestLead,
     leadDedupeKey,
@@ -1689,23 +1690,45 @@ app.get('/.well-known/llms.txt', sendLlmsTxt);
 
 // Health check (handig voor Railway se deploy-status)
 // ---------------------------------------------------------------------------
-// E-mail via Resend — klaar voor gebruik, maar inactief zolang RESEND_API_KEY
-// niet is gezet in Railway (Settings -> Variables). Zonder die key wordt de
-// e-mail alleen gelogd in de server-console; er gaat dan niets verloren, maar
-// er wordt ook niets verstuurd. Zodra je de key toevoegt, werkt dit direct.
+// E-mail via Resend. Lead- en contractgegevens gaan alleen per mail naar
+// info@matchvermogen.nl (plus een bevestiging naar de aanvrager als die een
+// e-mailadres gaf). Niets daarvan wordt op schijf of in logs bewaard.
 //
-// Benodigde env vars, later in te stellen:
+// Env vars:
 //   RESEND_API_KEY     - API key uit resend.com
 //   RESEND_FROM_EMAIL   - bijv. "arbeidsdeskundig.com <noreply@arbeidsdeskundig.com>"
 //                          (het afzenderdomein moet geverifieerd zijn bij Resend)
+// Zonder RESEND_API_KEY wordt er niets verstuurd en faalt de inzending.
 // ---------------------------------------------------------------------------
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'arbeidsdeskundig.com <noreply@arbeidsdeskundig.com>';
 const NOTIFY_EMAIL = 'info@matchvermogen.nl';
+const capturedTestMails = [];
+
+function isTestRuntime() {
+    return process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
+}
+
+function mailWasDelivered(result) {
+    if (!result || result.skipped || result.error) return false;
+    if (result.testCapture) return true;
+    if (typeof result.ok === 'boolean') return result.ok;
+    return false;
+}
 
 async function sendEmail({ to, subject, html, replyTo, attachments }) {
+    if (isTestRuntime()) {
+        capturedTestMails.push({
+            to,
+            subject,
+            html,
+            replyTo: replyTo || '',
+            attachments: attachments && attachments.length ? attachments.length : 0,
+        });
+        return { ok: true, testCapture: true };
+    }
     if (!RESEND_API_KEY) {
-        console.log(`[Resend niet geconfigureerd] Zou e-mail sturen naar ${to}: "${subject}"${attachments ? ` (met ${attachments.length} bijlage(n))` : ''}`);
+        console.error('[mail] niet geconfigureerd');
         return { skipped: true };
     }
     try {
@@ -1720,10 +1743,10 @@ async function sendEmail({ to, subject, html, replyTo, attachments }) {
             },
             body: JSON.stringify(body),
         });
-        if (!r.ok) console.error('Resend-fout:', r.status, await r.text());
+        if (!r.ok) console.error('[mail] verzenden mislukt, status', r.status);
         return r;
     } catch (err) {
-        console.error('Resend-verzoek mislukt:', err);
+        console.error('[mail] verzoek mislukt');
         return { error: true };
     }
 }
@@ -1796,44 +1819,50 @@ function shouldSkipDuplicateNotify(kind, lead) {
     for (const [key, ts] of recentLeadNotifies) {
         if (now - ts > LEAD_DEDUPE_MS) recentLeadNotifies.delete(key);
     }
-    const key = leadDedupeKey(kind, lead);
+    const key = crypto.createHash('sha256').update(leadDedupeKey(kind, lead)).digest('hex');
     const prev = recentLeadNotifies.get(key);
     if (prev && now - prev < LEAD_DEDUPE_MS) return true;
     recentLeadNotifies.set(key, now);
     return false;
 }
 
-async function deliverSalesLead({ kind, lead, rawFields, notifySubject, notifyHtml, replyTo, visitor }) {
+async function deliverSalesLead({ kind, lead, rawFields, notifySubject, notifyHtml, replyTo, visitor, notifyAttachments }) {
     if (isTestLead(lead, rawFields)) {
-        console.log(`[${kind}] testdata — geen sales-notificatie naar info@ (${lead.naam || ''}, ${lead.email || lead.telefoon || ''})`);
+        console.log(`[${kind}] testdata, geen sales-notificatie`);
         return { ok: true, test: true };
     }
     if (!notifyIsSafe(notifySubject, notifyHtml, lead)) {
-        // Productiemail 16 sep: subject "... — onbekend" + lege <table></table>.
-        console.error(`[${kind}] geblokkeerd: onveilige notificatie (lege tabel, onbekend of ontbrekende contactgegevens)`);
+        console.error(`[${kind}] geblokkeerd: onveilige notificatie`);
         return { ok: false, blocked: true };
     }
     if (shouldSkipDuplicateNotify(kind, lead)) {
-        console.log(`[${kind}] dubbele inzending binnen ${LEAD_DEDUPE_MS / 1000}s — tweede mail naar info@ overgeslagen`);
+        console.log(`[${kind}] dubbele inzending, tweede mail overgeslagen`);
         return { ok: true, duplicate: true };
     }
-    await sendEmail({
+    const notifyResult = await sendEmail({
         to: NOTIFY_EMAIL,
         subject: notifySubject,
         html: notifyHtml,
         replyTo,
+        attachments: notifyAttachments,
     });
+    if (!mailWasDelivered(notifyResult)) {
+        console.error(`[${kind}] notificatie naar info@ is niet afgeleverd`);
+        return { ok: false, mailFailed: true };
+    }
     if (visitor && visitor.to) {
-        await sendEmail(visitor);
+        const visitorResult = await sendEmail(visitor);
+        if (!mailWasDelivered(visitorResult)) {
+            console.error(`[${kind}] bevestiging aan aanvrager is niet afgeleverd`);
+        }
     }
     return { ok: true };
 }
 
 // ---------------------------------------------------------------------------
 // Formulier-endpoints: offerte, aanmelding, gratis checklist.
-// Sturen (zodra geconfigureerd) altijd twee e-mails: een notificatie naar
-// info@arbeidsdeskundig.com, en — als er een e-mailadres is ingevuld — een
-// automatische bevestiging aan de aanvrager zelf.
+// Sturen altijd een notificatie naar info@matchvermogen.nl, en als er een
+// e-mailadres is ingevuld een automatische bevestiging aan de aanvrager zelf.
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // Vrijblijvende offerte als PDF — een bewust ánder, lichter traject dan
@@ -1859,64 +1888,27 @@ function euro(bedrag) {
     return '€ ' + bedrag.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// ---------------------------------------------------------------------------
-// Oplopend offertenummer, per jaar (OFF-2026-0001, OFF-2026-0002, ...).
-// Wordt bijgehouden in een JSON-bestand op schijf, zodat het nummer blijft
-// doortellen tussen aanvragen door (in plaats van bijvoorbeeld een timestamp,
-// die geen logische volgorde heeft).
-//
-// LET OP — Railway-specifiek: het bestandssysteem van een Railway-service is
-// standaard *ephemeral*: het overleeft een herstart van de container, maar
-// NIET een nieuwe deploy. Zonder een Railway Volume gekoppeld aan dit pad,
-// begint de teller na elke deploy dus weer bij 1. Voor een garantie dat het
-// nummer nooit meer terugspringt, koppel je in Railway een Volume aan
-// bijvoorbeeld `/data` en verwijs je COUNTER_FILE daarnaartoe (regel hieronder).
-// ---------------------------------------------------------------------------
-// ---------------------------------------------------------------------------
-// Offertenummer, per bedrijf (OFF-2026-0001-TestbedrijfBV). Het nummer telt op
-// per bedrijf, niet globaal over alle klanten heen — dat is bewust: bij het
-// huidige, ephemere bestandssysteem van Railway (overleeft een herstart, niet
-// een nieuwe deploy) zou een globale teller na elke deploy weer bij 1 beginnen
-// en zo de indruk wekken dat het steeds "onze allereerste offerte" is. Per
-// bedrijf klopt "0001" bij een nieuwe klant echter altijd, deploy of niet — en
-// vraagt hetzelfde bedrijf later nogmaals een offerte aan, dan telt het net zo
-// netjes door (0002, 0003, ...), ook bij een andere contactpersoon.
-// Zonder ingevulde bedrijfsnaam (bijv. een zzp'er) valt dit terug op de naam
-// van de aanvrager, en anders op het e-mailadres.
-// ---------------------------------------------------------------------------
-const COUNTER_FILE = path.join(__dirname, 'data', 'offerte-counter.json');
+// Offertenummer zonder lokale opslag van bedrijfsnaam, naam of e-mail.
+// Formaat: OFF-2026-123456-TestbedrijfBV (jaar + tijdstip + weergavenaam).
+const LEGACY_COUNTER_FILE = path.join(__dirname, 'data', 'offerte-counter.json');
+try {
+    if (fs.existsSync(LEGACY_COUNTER_FILE)) fs.unlinkSync(LEGACY_COUNTER_FILE);
+} catch (e) {
+    console.error('[offerte] oude teller kon niet worden verwijderd');
+}
 
 function saniteerVoorNummer(tekst) {
     return (tekst || 'Klant')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // diakritische tekens eraf (é -> e)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-zA-Z0-9]/g, '')
         .slice(0, 24) || 'Klant';
 }
 
-function volgendOfferteNummer(klantBedrijf, klantNaam, klantEmail) {
+function volgendOfferteNummer(klantBedrijf, klantNaam) {
     const jaar = new Date().getFullYear();
-    // Sleutel voor de telling: bedrijfsnaam als die er is, anders naam, anders e-mail.
-    const sleutelBron = (klantBedrijf || klantNaam || klantEmail || 'klant').trim().toLowerCase();
-    const sleutel = sleutelBron.replace(/[^a-z0-9]/g, '');
-    // Weergave in het nummer zelf: dezelfde voorkeursvolgorde.
+    const reeks = String(Date.now()).slice(-6);
     const weergaveNaam = klantBedrijf || klantNaam || 'Klant';
-
-    let staat = {};
-    try {
-        staat = JSON.parse(fs.readFileSync(COUNTER_FILE, 'utf8'));
-    } catch (e) {
-        // Bestand bestaat nog niet (eerste keer) of is onleesbaar — begin leeg.
-    }
-    const huidig = staat[sleutel] && staat[sleutel].jaar === jaar ? staat[sleutel] : { jaar, laatsteNummer: 0 };
-    huidig.laatsteNummer += 1;
-    staat[sleutel] = huidig;
-    try {
-        fs.mkdirSync(path.dirname(COUNTER_FILE), { recursive: true });
-        fs.writeFileSync(COUNTER_FILE, JSON.stringify(staat));
-    } catch (e) {
-        console.error('Kon offerte-teller niet wegschrijven:', e.message);
-    }
-    return 'OFF-' + jaar + '-' + String(huidig.laatsteNummer).padStart(4, '0') + '-' + saniteerVoorNummer(weergaveNaam);
+    return 'OFF-' + jaar + '-' + reeks + '-' + saniteerVoorNummer(weergaveNaam);
 }
 
 function genereerOffertePdf(fields) {
@@ -1930,7 +1922,7 @@ function genereerOffertePdf(fields) {
     const { basis, fysiekToeslag, totaal } = berekenOffertePrijs(grootte, vorm);
     const vandaag = new Date();
     const geldigTot = new Date(vandaag.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const offerteNummer = volgendOfferteNummer(bedrijf, naam, email);
+    const offerteNummer = volgendOfferteNummer(bedrijf, naam);
     const fmtDatum = (d) => d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
     return new Promise((resolve, reject) => {
@@ -2072,39 +2064,35 @@ app.post('/api/offerte-pdf', async (req, res) => {
         const voornaam = lead.naam.split(' ')[0] || 'daar';
         const attachments = [{ filename: 'offerte-arbeidsdeskundig-onderzoek.pdf', content: pdfBase64 }];
 
-        // De PDF gaat rechtstreeks als bestand terug (geen JSON/base64-omweg meer).
-        // Dat scheelt ~33% aan bytes, en sluit uit dat een onderweg afgekapte
-        // respons ooit nog als "unexpected end of JSON input" kan verschijnen —
-        // er wordt voor de PDF zelf nergens meer JSON geparsed.
+        const delivered = await deliverSalesLead({
+            kind: 'offerte-pdf',
+            lead: { ...lead, bron: lead.bron || 'offerte-pdf', dienst: lead.dienst || 'Arbeidsdeskundig onderzoek' },
+            rawFields: fields,
+            notifySubject: `Nieuwe PDF-offerte gegenereerd: ${lead.naam}`,
+            notifyHtml: `<h2>Vrijblijvende offerte gegenereerd via arbeidsdeskundig.com</h2><table>${fieldsToHtml(offerteMailFields({ ...lead, bron: lead.bron || 'offerte-pdf' }))}</table>`,
+            replyTo: lead.email,
+            notifyAttachments: attachments,
+            visitor: {
+                to: lead.email,
+                subject: 'Je vrijblijvende offerte, arbeidsdeskundig.com',
+                html: `<p>Bedankt, ${escapeHtml(voornaam)}. Hierbij je vrijblijvende offerte als PDF. Geen verplichtingen: neem gerust de tijd, en stel vooral vragen als iets niet duidelijk is.</p>`,
+                attachments,
+            },
+        });
+        if (delivered.blocked || delivered.mailFailed) {
+            return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
+        }
+
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename="offerte-arbeidsdeskundig-onderzoek.pdf"');
         res.setHeader('X-Voornaam', encodeURIComponent(voornaam));
         res.setHeader('Access-Control-Expose-Headers', 'X-Voornaam');
         res.send(pdfBuffer);
         console.log('[offerte-pdf] PDF-bestand verstuurd naar browser');
-
-        sendEmail({
-            to: lead.email,
-            subject: 'Je vrijblijvende offerte, arbeidsdeskundig.com',
-            html: `<p>Bedankt, ${escapeHtml(voornaam)}. Hierbij je vrijblijvende offerte als PDF. Geen verplichtingen: neem gerust de tijd, en stel vooral vragen als iets niet duidelijk is.</p>`,
-            attachments,
-        }).then(() => console.log('[offerte-pdf] e-mail naar aanvrager verstuurd')).catch((err) => console.error('[offerte-pdf] e-mail naar aanvrager mislukt:', err));
-
-        if (!isTestLead(lead, fields) && !shouldSkipDuplicateNotify('offerte-pdf', lead)) {
-            sendEmail({
-                to: NOTIFY_EMAIL,
-                subject: `Nieuwe PDF-offerte gegenereerd: ${lead.naam}`,
-                html: `<h2>Vrijblijvende offerte gegenereerd via arbeidsdeskundig.com</h2><table>${fieldsToHtml(offerteMailFields({ ...lead, bron: lead.bron || 'offerte-pdf' }))}</table>`,
-                replyTo: lead.email,
-                attachments,
-            }).then(() => console.log('[offerte-pdf] notificatiemail verstuurd')).catch((err) => console.error('[offerte-pdf] notificatiemail mislukt:', err));
-        } else {
-            console.log('[offerte-pdf] testdata of duplicaat — geen sales-notificatie');
-        }
     } catch (err) {
-        console.error('[offerte-pdf] FOUT tijdens verwerking:', err);
+        console.error('[offerte-pdf] FOUT tijdens verwerking');
         if (!res.headersSent) {
-            res.status(500).json({ ok: false, error: 'Er ging iets mis bij het genereren van de offerte: ' + (err && err.message ? err.message : 'onbekende fout') });
+            res.status(500).json({ ok: false, error: 'Er ging iets mis bij het genereren van de offerte. Probeer het opnieuw of bel ons.' });
         }
     }
 });
@@ -2132,7 +2120,7 @@ app.post('/api/offerte', async (req, res) => {
             html: `<p>Bedankt, ${escapeHtml(voornaam)}. We hebben je offerteaanvraag ontvangen en nemen binnen 24 uur contact met je op.</p>`,
         },
     });
-    if (delivered.blocked) {
+    if (delivered.blocked || delivered.mailFailed) {
         return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
     }
     res.json({ ok: true, test: !!delivered.test });
@@ -2178,7 +2166,7 @@ app.post('/api/aanmelden', async (req, res) => {
             html: `<p>Bedankt, ${escapeHtml(voornaam)}. We hebben je aanmelding ontvangen en pakken dit binnen 24 uur op.</p>`,
         },
     });
-    if (delivered.blocked) {
+    if (delivered.blocked || delivered.mailFailed) {
         return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
     }
     res.json({ ok: true, test: !!delivered.test });
@@ -2207,7 +2195,7 @@ app.post('/api/checklist', async (req, res) => {
             html: `<p>Bedankt, ${escapeHtml(lead.naam)}. Hierbij de checklist waar je om vroeg.</p>`,
         },
     });
-    if (delivered.blocked) {
+    if (delivered.blocked || delivered.mailFailed) {
         return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
     }
     res.json({ ok: true, test: !!delivered.test });
@@ -2223,9 +2211,8 @@ app.post('/api/bel-me-terug', async (req, res) => {
     }
     const lead = parsed.lead;
 
-    console.log('[bel-me-terug] verzoek ontvangen van', lead.naam);
     try {
-        await deliverSalesLead({
+        const delivered = await deliverSalesLead({
             kind: 'bel-me-terug',
             lead,
             rawFields: fields,
@@ -2239,12 +2226,14 @@ app.post('/api/bel-me-terug', async (req, res) => {
                 Moment: lead.moment,
             })}</table>`,
         });
+        if (delivered.blocked || delivered.mailFailed) {
+            return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
+        }
+        return res.json({ ok: true, test: !!delivered.test });
     } catch (err) {
-        console.error('[bel-me-terug] e-mail mislukt:', err);
-        // Validatie is al geslaagd; een falende notificatiemail is voor ons om
-        // op te lossen. De bezoeker krijgt hieronder alsnog ok:true.
+        console.error('[bel-me-terug] e-mail mislukt');
+        return res.status(500).json({ ok: false, error: 'De aanvraag is ontvangen maar kon niet veilig worden doorgestuurd. Probeer het opnieuw of bel ons.' });
     }
-    res.json({ ok: true });
 });
 
 // ---------------------------------------------------------------------------
@@ -2340,4 +2329,8 @@ if (require.main === module) {
     });
 }
 
-module.exports = { app };
+module.exports = {
+    app,
+    getCapturedMails() { return capturedTestMails.slice(); },
+    resetCapturedMails() { capturedTestMails.length = 0; },
+};

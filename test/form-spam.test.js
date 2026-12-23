@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const formSpam = require('../form-spam');
+const { mailLines, resetCapturedMails } = require('./mail-capture');
 
 const captured = [];
 const origLog = console.log;
@@ -23,7 +24,7 @@ let server;
 let base;
 
 function emailLogs() {
-    return captured.filter((line) => line.includes('[Resend niet geconfigureerd]'));
+    return mailLines();
 }
 
 function spamLogs() {
@@ -68,7 +69,10 @@ function assertSilentSpam(lines, reason, email, naam) {
     }
 }
 
-beforeEach(() => formSpam.resetForTests());
+beforeEach(() => {
+    formSpam.resetForTests();
+    resetCapturedMails();
+});
 
 before(async () => {
     await new Promise((resolve) => {

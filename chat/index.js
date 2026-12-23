@@ -102,7 +102,7 @@ function createChat({ getKnowledge, deliverLead, escapeHtml, fieldsToHtml, fetch
 
     function rateCheck(sKey, ipKey) {
         sweep();
-        const s = sessions.get(sKey) || { email: '', telefoon: '', lead: false, count: 0, t: Date.now() };
+        const s = sessions.get(sKey) || { email: '', telefoon: '', contact: false, lead: false, count: 0, t: Date.now() };
         const ip = ipHits.get(ipKey) || { n: 0, t: Date.now() };
         const today = new Date().toISOString().slice(0, 10);
         if (day.key !== today) day = { key: today, n: 0 };
@@ -282,6 +282,11 @@ function createChat({ getKnowledge, deliverLead, escapeHtml, fieldsToHtml, fetch
                 state.lead = true;
                 const d = await sendChatLead(state, history, page.path);
                 lead = !!(d && d.ok);
+                if (lead) {
+                    state.contact = true;
+                    state.email = '';
+                    state.telefoon = '';
+                }
             }
             const out = await complete(history, sKey, page, contact, justNow);
             res.status(200).json({

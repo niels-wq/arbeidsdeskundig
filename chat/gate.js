@@ -55,7 +55,7 @@ function scanHistory(history) {
 }
 
 function hasContact(state) {
-    return !!(state && (state.email || state.telefoon));
+    return !!(state && (state.contact || state.email || state.telefoon));
 }
 
 let knownCache = null;

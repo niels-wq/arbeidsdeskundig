@@ -846,7 +846,7 @@ function register(app, deps) {
             console.error('[ad-advies] lead doorsturen mislukt');
             delivered = { ok: false };
         }
-        if (!delivered || delivered.blocked || delivered.ok === false) {
+        if (!delivered || delivered.blocked || delivered.mailFailed || delivered.ok === false) {
             return res.status(500).json({
                 ok: false,
                 error: 'Je aanvraag kon niet veilig worden doorgezet. Probeer het opnieuw of bel ons op 085 087 0307.',

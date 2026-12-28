@@ -3077,4 +3077,145 @@ describe('kennisbank article: weken tussen advies en spoor 2', () => {
     });
 });
 
+const LOONSTOP_SLUG = 'aangepast-werk-geweigerd-loonstop';
+const LOONSTOP_PATH = '/kennisbank/' + LOONSTOP_SLUG;
+const LOONSTOP_TITLE = 'Aangepast werk geweigerd en loonstop | Arbeidsdeskundig.com';
+const LOONSTOP_H1 = 'Aangepast werk geweigerd: wanneer mag de werkgever het loon stoppen en wat legt de arbeidsdeskundige vast?';
+const LOONSTOP_META = 'Aangepast werk geweigerd? Lees wanneer loonstop mag, het verschil met loonopschorting en wat de arbeidsdeskundige vastlegt. Vraag een onderzoek aan.';
+
+describe('kennisbank article: aangepast werk geweigerd en loonstop', () => {
+    it('opent met loonstop bij geweigerd passend werk en koppelt de bestaande weigerroutes', async () => {
+        const res = await fetch(base + LOONSTOP_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, LOONSTOP_TITLE);
+        assert.ok(title.length >= 55 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+        assert.ok(title.startsWith('Aangepast werk geweigerd'));
+        assert.ok(title.endsWith(' | Arbeidsdeskundig.com'));
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, LOONSTOP_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + LOONSTOP_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], LOONSTOP_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 2200 && words.length <= 3200, 'woorden ' + words.length);
+        const lead = words.slice(0, 120).join(' ');
+        assert.match(lead, /artikel 7:629 lid 3/);
+        assert.match(lead, /artikel 7:629 lid 7/);
+        assert.match(lead, /schriftelijk heeft gewaarschuwd/);
+        assert.match(article, /<h2>Wanneer mag de werkgever het loon stoppen\?<\/h2>/);
+        assert.match(article, /<h2>Wat is het verschil tussen loonstop en loonopschorting\?<\/h2>/);
+        assert.match(article, /<caption>Loonstop en loonopschorting bij ziekte: grond, gevolg en waarschuwing<\/caption>/);
+        assert.match(article, /artikel 7:629 lid 3 BW/i);
+        assert.match(article, /artikel 7:629 lid 6 BW/i);
+        assert.match(article, /artikel 7:629 lid 7 BW/i);
+        assert.match(article, /<h2>Welke stappen zet je als werkgever, HR of casemanager\?<\/h2>/);
+        assert.match(article, /<caption>Stappenplan bij weigering van passend of aangepast werk<\/caption>/);
+        assert.match(article, /deskundigenoordeel/);
+        assert.match(article, /<h2>Wat legt de arbeidsdeskundige vast als passendheid ter discussie staat\?<\/h2>/);
+        assert.match(article, /FML of het IZP/);
+        assert.match(article, /<h2>Wat oordeelde een rechtbank over geweigerd aangepast werk\?<\/h2>/);
+        assert.match(article, /Een rechtbank oordeelde/);
+        assert.match(article, /ECLI:NL:RBROT:2026:13920/);
+        assert.match(article, /Rechtbank Rotterdam/);
+        assert.match(article, /1 oktober 2026/);
+        assert.match(article, /eerste aanleg/);
+        assert.match(article, /geen vaste lijn/);
+        assert.match(article, /verkoopadviseur/);
+        assert.match(article, /rugklachten/);
+        assert.match(article, /nog geen FML/);
+        assert.match(article, /adviserende taken/);
+        assert.match(article, /tegels voor klanten/);
+        assert.doesNotMatch(article, /€/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/kennisbank/onderzoek-weigert-medewerking',
+            '/kennisbank/weken-tussen-advies-en-spoor-2',
+            '/kennisbank/passende-arbeid',
+            '/kennisbank/deskundigenoordeel',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.match(article, /Twijfelt u of het werk passend is\? Vraag een arbeidsdeskundig onderzoek aan/);
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak|Arbeidskenners|Capability/i);
+        assert.doesNotMatch(article, /href="tel:/);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, LOONSTOP_H1);
+        assert.equal(articles[0].datePublished, '2026-12-28');
+        assert.equal(articles[0].dateModified, '2026-12-28');
+        assert.equal(articles[0].author.name, 'Niels Alderding');
+        assert.equal(articles[0].publisher.name, 'arbeidsdeskundig.com');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + LOONSTOP_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 5);
+        const names = faqs[0].mainEntity.map((q) => q.name);
+        assert.ok(names.includes('Wanneer mag de werkgever het loon stoppen als aangepast werk wordt geweigerd?'));
+        assert.ok(names.includes('Wat is het verschil tussen loonstop en loonopschorting?'));
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/aangepast-werk-geweigerd-loonstop\.png"/);
+        assert.match(html, /name="twitter:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/aangepast-werk-geweigerd-loonstop\.png"/);
+        assert.match(html, /id="artikel-featured"[^>]*alt="Kennisbank: Aangepast werk geweigerd: wanneer mag de werkgever het loon stoppen en wat legt de arbeidsdeskundige vast\?"/);
+        const img = await fetch(base + '/assets/og/' + LOONSTOP_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + LOONSTOP_PATH + '</loc><lastmod>2026-12-28</lastmod>'));
+        assert.equal((xml.match(new RegExp(LOONSTOP_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Aangepast werk geweigerd\\]\\(https://www\\.arbeidsdeskundig\\.com' + LOONSTOP_PATH + '\\): wanneer loonstop mag bij weigering van passend of aangepast werk'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(LOONSTOP_SLUG));
+
+        const gids = await (await fetch(base + '/kennisbank/arbeidsdeskundig-onderzoek-gids', GOOGLEBOT)).text();
+        assert.match(gids, /aria-label="Inhoudsopgave"[\s\S]*href="\/kennisbank\/aangepast-werk-geweigerd-loonstop"/);
+        for (const related of [
+            '/kennisbank/onderzoek-weigert-medewerking',
+            '/kennisbank/passende-arbeid',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + LOONSTOP_PATH + '"'), related);
+        }
+    });
+});
+
 

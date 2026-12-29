@@ -541,6 +541,20 @@
     .fab-ad-ico{width:12px; height:12px;}
   }
 
+  /* Op smalle schermen liggen de checklist-tab, de chatknop en de belknop
+     over de hero-intro. Tot die alinea uit beeld is, blijven de zwevende
+     knoppen weg. Desktop vanaf 1024 px blijft ongewijzigd. */
+  @media(max-width:1023px){
+    body.hero-intro-in-view .fab-checklist,
+    body.hero-intro-in-view .fab-whatsapp,
+    body.hero-intro-in-view .fab-ad-advies,
+    body.hero-intro-in-view #adc-fab,
+    body.hero-intro-in-view #adc-chat{
+      visibility:hidden !important;
+      pointer-events:none !important;
+    }
+  }
+
   /* Modal */
   .modal-overlay{position:fixed; inset:0; background:rgba(18,32,58,.55); z-index:60; display:flex; align-items:center; justify-content:center; padding:20px;}
   .modal-box{background:var(--white); border-radius:4px; max-width:460px; width:100%; padding:32px; position:relative; max-height:90vh; overflow-y:auto;}
@@ -606,7 +620,12 @@
 </head>
 <body>
 <script>
-try{ if(localStorage.getItem('cookie_consent') === null) document.body.classList.add('cookie-prompt-open'); }catch(e){}
+try{
+  if(localStorage.getItem('cookie_consent') === null) document.body.classList.add('cookie-prompt-open');
+  if((location.pathname === '/' || location.pathname === '') && window.matchMedia('(max-width: 1023px)').matches){
+    document.body.classList.add('hero-intro-in-view');
+  }
+}catch(e){}
 </script>
 
 <header class="site">
@@ -2690,6 +2709,18 @@ try{ if(localStorage.getItem('cookie_consent') === null) document.body.classList
     rootStyle.setProperty('--sticky-cta-clearance', stickyClearance + 'px');
   }
 
+  function updateHeroIntroFabGate(){
+    const home = document.getElementById('view-home');
+    const sub = home && home.classList.contains('active') ? home.querySelector('.hero-sub') : null;
+    const narrow = window.matchMedia('(max-width: 1023px)').matches;
+    let inView = false;
+    if(narrow && sub){
+      const r = sub.getBoundingClientRect();
+      inView = r.bottom > 0 && r.top < window.innerHeight;
+    }
+    document.body.classList.toggle('hero-intro-in-view', inView);
+  }
+
   function setMobileNavOpen(open){
     const nav = document.getElementById('navMobile');
     const btn = document.getElementById('navToggle');
@@ -2771,13 +2802,19 @@ try{ if(localStorage.getItem('cookie_consent') === null) document.body.classList
 
   function initCookieBanner(){
     const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if(consent === 'accepted'){ initAnalytics(); updateBottomBarOffset(); return; }
+    if(consent === 'accepted'){ initAnalytics(); }
     if(consent === null){
       document.body.classList.add('cookie-prompt-open');
       document.getElementById('cookie-banner').classList.remove('hidden');
     }
     // bij 'declined' blijft de banner verborgen en laadt er niets.
     updateBottomBarOffset();
+    updateHeroIntroFabGate();
+    window.addEventListener('resize', updateHeroIntroFabGate);
+    window.addEventListener('scroll', updateHeroIntroFabGate, {passive:true});
+    window.addEventListener('load', updateHeroIntroFabGate);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> updateHeroIntroFabGate());
+    if(consent === 'accepted') return;
     window.addEventListener('resize', updateBottomBarOffset);
     window.addEventListener('load', updateBottomBarOffset);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> updateBottomBarOffset());
@@ -2983,6 +3020,7 @@ try{ if(localStorage.getItem('cookie_consent') === null) document.body.classList
       stickyBar.classList.toggle('hidden', view !== 'artikel' || sessionStorage.getItem('stickyCtaDismissed') === '1' || consentPending);
       updateBottomBarOffset();
     }
+    updateHeroIntroFabGate();
     if(!_routerSync && !(opts && opts.skipPush) && VIEW_TO_PATH[view]){
       const next = VIEW_TO_PATH[view];
       if(location.pathname !== next || (view === 'home' && location.hash)){

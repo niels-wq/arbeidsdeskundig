@@ -651,7 +651,7 @@ describe('kennisbank hub: gids arbeidsdeskundig onderzoek', () => {
         const articles = blocks.filter((b) => b['@type'] === 'Article');
         assert.equal(articles.length, 1);
         assert.equal(articles[0].headline, H1);
-        assert.equal(articles[0].dateModified, '2026-12-08');
+        assert.equal(articles[0].dateModified, '2026-12-29');
         const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
         assert.equal(faqs.length, 1);
         assert.ok(faqs[0].mainEntity.length >= 5 && faqs[0].mainEntity.length <= 6);
@@ -673,7 +673,7 @@ describe('kennisbank hub: gids arbeidsdeskundig onderzoek', () => {
         assert.equal(res.status, 200);
         const xml = await res.text();
         assert.match(xml, new RegExp(`https://www\\.arbeidsdeskundig\\.com${GIDS_PATH}`));
-        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/kennisbank\/arbeidsdeskundig-onderzoek-gids<\/loc><lastmod>2026-12-08<\/lastmod>/);
+        assert.match(xml, /<loc>https:\/\/www\.arbeidsdeskundig\.com\/kennisbank\/arbeidsdeskundig-onderzoek-gids<\/loc><lastmod>2026-12-29<\/lastmod>/);
         assert.equal((xml.match(new RegExp(GIDS_SLUG, 'g')) || []).length, 1);
         for (const slug of GIDS_CLUSTER) {
             assert.notEqual(slug, GIDS_SLUG);
@@ -3214,6 +3214,131 @@ describe('kennisbank article: aangepast werk geweigerd en loonstop', () => {
         ]) {
             const rel = await (await fetch(base + related, GOOGLEBOT)).text();
             assert.match(rel, new RegExp('href="' + LOONSTOP_PATH + '"'), related);
+        }
+    });
+});
+
+const BINDEND_SLUG = 'arbeidsdeskundig-rapport-bindend-klopt-niet';
+const BINDEND_PATH = '/kennisbank/' + BINDEND_SLUG;
+const BINDEND_TITLE = 'Arbeidsdeskundig rapport bindend? | Arbeidsdeskundig.com';
+const BINDEND_H1 = 'Is een arbeidsdeskundig rapport bindend, en wat doe je als het niet klopt?';
+const BINDEND_META = 'Is een arbeidsdeskundig rapport bindend? Lees wat leidend is bij de RIV-toets, wat je doet als het rapport niet klopt, en hoe je een UWV-rapport opvraagt.';
+
+describe('kennisbank article: arbeidsdeskundig rapport bindend', () => {
+    it('opent met bindend of leidend en koppelt de bestaande routes bij onenigheid', async () => {
+        const res = await fetch(base + BINDEND_PATH, GOOGLEBOT);
+        assert.equal(res.status, 200);
+        const html = await res.text();
+
+        const title = html.match(/<title>([^<]+)<\/title>/)[1];
+        assert.equal(title, BINDEND_TITLE);
+        assert.ok(title.length >= 50 && title.length <= 60, 'title ' + title.length);
+        assert.equal(title.includes('\u2014'), false);
+        assert.equal(title.includes('\u2013'), false);
+        assert.ok(title.endsWith(' | Arbeidsdeskundig.com'));
+
+        const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+        assert.equal(desc, BINDEND_META);
+        assert.ok(desc.length >= 140 && desc.length <= 155, 'meta ' + desc.length);
+        assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.arbeidsdeskundig\\.com' + BINDEND_PATH + '">'));
+
+        const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+        assert.equal(h1s.length, 1);
+        assert.equal((html.match(/<h1/g) || []).length, 1);
+        assert.equal(html.match(/id="artikel-titel">([^<]+)<\/h1>/)[1], BINDEND_H1);
+
+        const marker = 'id="artikel-body">';
+        const article = html.slice(html.indexOf(marker) + marker.length).split('</div>')[0];
+        const words = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        assert.ok(words.length >= 2400 && words.length <= 3600, 'woorden ' + words.length);
+        const lead = words.slice(0, 90).join(' ');
+        assert.match(lead, /niet juridisch bindend/);
+        assert.match(lead, /RIV|re-integratieverslag/);
+        assert.match(article, /<h2>Is een arbeidsdeskundig rapport juridisch bindend\?<\/h2>/);
+        assert.match(article, /<h2>Wat betekent leidend, en wat toetst UWV bij de RIV-toets\?<\/h2>/);
+        assert.match(article, /<h2>Rapport klopt niet: 5 stappen<\/h2>/);
+        assert.match(article, /<caption>Rapport klopt niet: 5 stappen<\/caption>/);
+        assert.match(article, /artikel 7:629a/i);
+        assert.match(article, /artikel 32 van de Wet SUWI/i);
+        assert.match(article, /wetten\.overheid\.nl\/BWBR0005290/);
+        assert.match(article, /wetten\.overheid\.nl\/BWBR0013060/);
+        assert.match(article, /uwv\.nl\/nl\/ziek\/re-integratie\/deskundigenoordeel/);
+        assert.match(article, /geen checklist/);
+        assert.match(article, /echt luisteren/);
+        assert.match(article, /vanaf €1\.095 excl\. btw/);
+        for (const href of [
+            '/offerte-aanvragen',
+            '/kennisbank/oneens-met-arbeidsdeskundige',
+            '/kennisbank/bedrijfsarts-arbeidsdeskundige-oneens',
+            '/kennisbank/riv-toets-bedrijfsarts-leidend',
+            '/kennisbank/deskundigenoordeel',
+            '/kennisbank/second-opinion-arbeidsdeskundige',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+            '/kennisbank/kosten-arbeidsdeskundig-onderzoek',
+        ]) {
+            assert.match(article, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+        }
+        assert.doesNotMatch(article, /loonsanctie voorkomen|eerstejaarsevaluatie|WIA-herbeoordeling werkgever|loonkostensubsidie berekenen|goedkoop/i);
+        assert.doesNotMatch(article, /—/);
+        assert.doesNotMatch(article, /–/);
+        assert.doesNotMatch(article, /ArboNed|Arbo Unie|Arbounie|Matchvermogen|Best Match|Zorg van de Zaak|Arbeidskenners|Capability/i);
+        assert.doesNotMatch(article, /href="tel:/);
+        assert.doesNotMatch(article, /<h1/i);
+        assert.match(html, /<h2[^>]*>Veelgestelde vragen<\/h2>/);
+
+        const blocks = [];
+        const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+        let m;
+        while ((m = re.exec(html))) blocks.push(JSON.parse(m[1]));
+        const articles = blocks.filter((b) => b['@type'] === 'Article');
+        const faqs = blocks.filter((b) => b['@type'] === 'FAQPage');
+        const crumbs = blocks.filter((b) => b['@type'] === 'BreadcrumbList');
+        assert.equal(articles.length, 1);
+        assert.equal(articles[0].headline, BINDEND_H1);
+        assert.equal(articles[0].datePublished, '2026-12-29');
+        assert.equal(articles[0].dateModified, '2026-12-29');
+        assert.equal(articles[0].image.url, 'https://www.arbeidsdeskundig.com/assets/og/' + BINDEND_SLUG + '.png');
+        assert.equal(faqs.length, 1);
+        assert.equal(crumbs.length, 1);
+        assert.equal(faqs[0].mainEntity.length, 6);
+        const faqHtmlStart = html.indexOf('id="artikel-faq-list"');
+        const faqHtml = html.slice(faqHtmlStart, html.indexOf('Nog een vraag over jouw specifieke dossier', faqHtmlStart));
+        const visible = [...faqHtml.matchAll(/<button class="accordion-head"[^>]*>([\s\S]*?)<span class="accordion-icon">\+<\/span><\/button>\s*<div class="accordion-body"[^>]*><div class="accordion-body-inner">([\s\S]*?)<\/div>/g)];
+        assert.equal(visible.length, faqs[0].mainEntity.length);
+        visible.forEach((row, i) => {
+            assert.equal(row[1], faqs[0].mainEntity[i].name);
+            assert.equal(row[2], faqs[0].mainEntity[i].acceptedAnswer.text);
+            assert.equal(row[1].includes('\u2014') || row[2].includes('\u2014'), false);
+            assert.equal(row[1].includes('\u2013') || row[2].includes('\u2013'), false);
+        });
+
+        assert.match(html, /property="og:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-rapport-bindend-klopt-niet\.png"/);
+        assert.match(html, /name="twitter:image" content="https:\/\/www\.arbeidsdeskundig\.com\/assets\/og\/arbeidsdeskundig-rapport-bindend-klopt-niet\.png"/);
+        assert.match(html, /id="artikel-featured"[^>]*alt="Kennisbank: Is een arbeidsdeskundig rapport bindend, en wat doe je als het niet klopt\?"/);
+        const img = await fetch(base + '/assets/og/' + BINDEND_SLUG + '.png');
+        assert.equal(img.status, 200);
+
+        const xml = await (await fetch(base + '/sitemap.xml')).text();
+        assert.match(xml, new RegExp('<loc>https://www\\.arbeidsdeskundig\\.com' + BINDEND_PATH + '</loc><lastmod>2026-12-29</lastmod>'));
+        assert.equal((xml.match(new RegExp(BINDEND_SLUG, 'g')) || []).length, 1);
+
+        const llms = await (await fetch(base + '/llms.txt')).text();
+        assert.match(llms, new RegExp('\\[Rapport bindend of niet\\]\\(https://www\\.arbeidsdeskundig\\.com' + BINDEND_PATH + '\\): of een arbeidsdeskundig rapport bindend is en wat je doet als het niet klopt'));
+        assert.equal(llms.includes('\u2014'), false);
+        assert.equal(llms.includes('\u2013'), false);
+
+        const kb = await (await fetch(base + '/kennisbank', GOOGLEBOT)).text();
+        assert.match(kb, new RegExp(BINDEND_SLUG));
+
+        const gids = await (await fetch(base + '/kennisbank/arbeidsdeskundig-onderzoek-gids', GOOGLEBOT)).text();
+        assert.match(gids, /aria-label="Inhoudsopgave"[\s\S]*href="\/kennisbank\/arbeidsdeskundig-rapport-bindend-klopt-niet"/);
+        for (const related of [
+            '/kennisbank/oneens-met-arbeidsdeskundige',
+            '/kennisbank/riv-toets-bedrijfsarts-leidend',
+            '/kennisbank/arbeidsdeskundig-onderzoek-gids',
+        ]) {
+            const rel = await (await fetch(base + related, GOOGLEBOT)).text();
+            assert.match(rel, new RegExp('href="' + BINDEND_PATH + '"'), related);
         }
     });
 });

@@ -1570,6 +1570,7 @@ const LLMS_EXTRA_ROUTES = [
     ['arbeidsdeskundig-onderzoek-zonder-fml', 'Onderzoek zonder FML', 'wanneer een arbeidsdeskundig onderzoek wel of nog niet kan starten zonder FML, bij GBM of bij marginale mogelijkheden'],
     ['weken-tussen-advies-en-spoor-2', 'Spoor 2 na het advies', 'hoe snel spoor 2 start na het arbeidsdeskundig advies'],
     ['aangepast-werk-geweigerd-loonstop', 'Aangepast werk geweigerd', 'wanneer loonstop mag bij weigering van passend of aangepast werk'],
+    ['arbeidsdeskundig-rapport-bindend-klopt-niet', 'Rapport bindend of niet', 'of een arbeidsdeskundig rapport bindend is en wat je doet als het niet klopt'],
 ];
 
 // Alleen doelgroepen die personaData (en dus de sitemap) ook echt kent.
